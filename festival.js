@@ -63,7 +63,7 @@
     } },
       make('label', { htmlFor: 'fest-sid', textContent: '학번을 입력해주세요' }), make('small', { textContent: '게임이 끝나면 이 학번으로 기록이 저장돼요. 순위에는 110**처럼 일부만 보여요.' }), input, msg, start);
     if (old) form.append(make('button', { type: 'button', className: 'keep', textContent: `${mask(old)}로 계속하기`, onclick: () => go(old) }));
-    form.append(make('a', { href: '../index.html', textContent: '게임 목록으로' }));
+    form.append(make('a', { href: '../games/index.html', textContent: '게임 목록으로' }));
     gate?.remove(); gate = make('div', { id: 'fest-gate' }, form); gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); document.body.append(gate); input.focus();
   }
   // 학번을 적는 동안에는 뒤에 있는 게임이 키를 받지 않게 한다
@@ -82,7 +82,7 @@
 @media(max-width:700px),(max-height:480px){#fest-home{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));padding:8px 12px;font-size:14px}#fest-home span{display:none}}
 @media(max-height:480px){#fest-gate form{gap:8px;padding:16px 22px;width:min(520px,100%)}#fest-gate label{font-size:20px}#fest-gate input{font-size:24px;padding:7px 14px}#fest-gate button{padding:10px;font-size:16px}#fest-gate a{padding:2px}}` }));
     const menu = $('menu'), hud = $('hud'), end = $(game === 'race' ? 'done' : 'over'); if (!menu || !hud || !end) return;
-    menu.append(make('a', { id: 'fest-home', href: '../index.html' }, '← ', make('span', { textContent: '게임 ' }), '목록', make('span', { textContent: '과 순위' })));
+    menu.append(make('a', { id: 'fest-home', href: '../games/index.html' }, '← ', make('span', { textContent: '게임 ' }), '목록', make('span', { textContent: '과 순위' })));
     const note = make('p', { className: 'sub', hidden: true }); note.setAttribute('role', 'status'); if (game === 'fps') end.querySelector('button').before(note);
 
     // 한 판을 하고 처음 화면으로 돌아오면 다음 사람일 수 있으니 학번을 다시 묻는다

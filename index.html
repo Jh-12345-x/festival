@@ -1,98 +1,23 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>내 놀이터</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>내 놀이터</title>
 <style>
 @font-face{font-family:"Black Han Sans";src:url(img/title.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--ink:#121315}
-*{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none!important}
-html,body{height:100%}
-body{display:flex;flex-direction:column;background:#fff;color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-x:clip}
-h1,h2,h3{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400;line-height:1}
-header{flex:none;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px max(20px,calc(50vw - 524px)) 0;height:140px;background:linear-gradient(#7fcaf2,#cdeefc 84%);overflow:hidden}
-header::after{content:"";position:absolute;inset:auto 0 0;height:20px;background:#4caf5d}
-h1{position:relative;z-index:1;font-size:58px;padding-bottom:36px;white-space:nowrap}
-header img{position:relative;z-index:1;display:block;height:118px;margin-bottom:3px;flex:0 1 auto;object-fit:contain;object-position:100% 100%}
-.zone{width:min(1080px,100%);margin:0 auto;padding:0 16px 28px}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding:20px 0 6px}
-h2{font-size:30px}
-.tabs{display:flex;background:#e9eaec;border-radius:8px;padding:4px}
-.tabs button{font:inherit;font-weight:700;color:#4a4d55;background:none;border:0;border-radius:6px;padding:8px 18px;min-height:40px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
-:focus-visible{outline:3px solid #1a73ff;outline-offset:3px}
-.apps{display:flex;justify-content:center;flex-wrap:wrap;gap:20px clamp(6px,4vw,56px);padding:14px 20px 26px}
-.app{width:132px;text-align:center;text-decoration:none;color:var(--ink);font-weight:700;border-radius:28px}
-.app img{display:block;width:116px;height:116px;margin:0 auto 10px;border-radius:26px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 18px -6px rgba(0,0,0,.4);transition:transform .18s}
-.app:hover img{transform:translateY(-4px)}.app:active img{transform:scale(.95)}
-.pc{display:none;flex-basis:100%;text-align:center;font-size:15px;color:#4a4d55}
-.ranks{display:grid;gap:18px;align-content:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
-article{display:flex;flex-direction:column;background:var(--field);color:#fff;padding-top:22px;border-radius:24px;min-height:140px}
-h3{font-size:24px;padding:0 24px}h3 small{font:600 15px/1.4 "Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;margin-left:10px;opacity:.9}
-.rank{flex:1;padding:10px 24px 18px;font-variant-numeric:tabular-nums}
-.first{display:grid;grid-template-columns:44px 1fr auto;align-items:baseline;gap:0 12px;padding-bottom:8px}
-.first b{font:400 24px/1 "Black Han Sans","Malgun Gothic",sans-serif;color:var(--gold)}
-.first .n,.first .v{font-size:clamp(28px,2.6vw,42px);font-weight:900;line-height:1.2;letter-spacing:-.03em}
-.first .n,li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.none{padding:8px 0;font-size:19px;font-weight:700}
-ol{list-style:none;padding:0}
-li{display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;padding:5px 0;border-top:1px solid rgba(255,255,255,.22);font-size:17px;font-weight:600}
-.new{animation:in .7s ease-out}@keyframes in{from{transform:translateX(-24px);opacity:0}}
-#note{padding-top:14px;font-size:14px;color:#4a4d55}
-@media(max-width:560px){.apps{gap:18px 4px;padding:14px 10px 22px}header{height:104px;padding-top:10px}header img{height:auto;width:190px;margin-bottom:6px}h1{font-size:36px;padding-bottom:32px}h2{font-size:26px}.tabs button{padding:8px 13px}.app{width:108px;font-size:15px}.app img{width:84px;height:84px;border-radius:20px}}
-/* 터치 조작이 없는 게임은 class에 desk를 붙인다. 휴대폰에서는 흐리게 보이고 눌리지 않는다 */
-@media(hover:none) and (pointer:coarse){.app.desk{pointer-events:none}.app.desk img{opacity:.4}.apps:has(.desk) .pc{display:block}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{height:100%}
+body{min-height:100%;display:flex;flex-direction:column;background:linear-gradient(#6fc2f0,#d3f0fd 80%);color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-x:clip}
+h1{font:400 clamp(44px,7vw,76px)/1 "Black Han Sans","Malgun Gothic",sans-serif;text-align:center;padding:clamp(36px,8vh,72px) 20px 0}
+nav{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:24px clamp(16px,4vw,56px);padding:clamp(28px,6vh,52px) 20px}
+a{width:140px;text-align:center;text-decoration:none;color:var(--ink);font-size:18px;font-weight:800;border-radius:30px}
+a img{display:block;width:124px;height:124px;margin:0 auto 10px;border-radius:28px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 10px 20px -6px rgba(10,50,90,.55);transition:transform .18s}
+a:hover img{transform:translateY(-4px)}a:active img{transform:scale(.95)}
+:focus-visible{outline:3px solid #0b3442;outline-offset:4px}
+.yard{position:relative;flex:none;height:clamp(150px,34vh,300px);display:flex;justify-content:center;align-items:flex-end}
+.yard::before{content:"";position:absolute;inset:auto 0 0;height:22%;background:#4caf5d}
+.yard img{position:relative;height:100%;max-width:94%;object-fit:contain;object-position:50% 100%;padding-bottom:10px}
+@media(max-width:560px){a{width:112px;font-size:16px}a img{width:96px;height:96px;border-radius:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><h1 id="title">내 놀이터</h1><img src="img/playground.svg" alt=""></header>
-<section class="zone" aria-labelledby="fest"><div class="bar"><h2 id="fest">축제 게임</h2><div class="tabs" role="group" aria-label="순위 기간"><button id="t0" aria-pressed="true">오늘 순위</button><button id="t1" aria-pressed="false">전체 순위</button></div></div>
-<nav class="apps" aria-label="입장과 게임">
-<a class="app enter" href="enter/index.html"><img src="img/icon-enter.svg" alt="">입장</a>
-<a class="app" href="race/index.html"><img src="img/icon-race.jpg" alt="">APEX 타임어택</a>
-<a class="app" href="fps/index.html"><img src="img/icon-fps.jpg" alt="">부두 1대1</a>
-<p class="pc">흐리게 보이는 게임은 노트북에서 할 수 있어요</p></nav>
-<div class="ranks">
-<article style="--field:#b5141b;--gold:#ffe08a"><h3>APEX 타임어택 <small>한 바퀴 기록 순위</small></h3><section class="rank" id="race" aria-label="APEX 타임어택 순위"></section></article>
-<article style="--field:#0b3442;--gold:#ffb061"><h3>부두 1대1 <small>이긴 횟수 순위</small></h3><section class="rank" id="fps" aria-label="부두 1대1 순위"></section></article>
-</div><p id="note" role="status"></p></section>
-<script src="config.js"></script><script src="festival.js"></script>
-<script>{
-const $ = id => document.getElementById(id), F = window.Festival, POLL = 8000, FULL = 300000;
-const time = v => { const m = Math.round(v * 1000); return `${Math.floor(m / 60000)}:${String(Math.floor(m / 1000) % 60).padStart(2, '0')}.${String(m % 1000).padStart(3, '0')}`; };
-// 자동차는 사람마다 가장 빠른 기록, FPS는 사람마다 승수. 같으면 먼저 달성한 사람이 위
-const GAMES = {
-  race: { add: (o, e) => { if (e.v < o.v) { o.v = e.v; o.at = e.at; } }, sort: (a, b) => a.v - b.v || a.at - b.at, show: time },
-  fps: { add: (o, e) => { o.v += 1; o.at = Math.max(o.at, e.at); }, sort: (a, b) => b.v - a.v || a.at - b.at, show: v => v + '승' },
-};
-const remote = { race: new Map(), fps: new Map() }, last = { race: 0, fps: 0 }, lead = {}; let all = false, fullAt = 0, fail = false;
-if (window.FESTIVAL?.title) $('title').textContent = document.title = window.FESTIVAL.title;
-
-function table(g) {
-  const day = new Date().setHours(0, 0, 0, 0), seen = new Map(remote[g]);
-  for (const e of F.load()) if (e.g === g && (!F.DB || !e.up)) seen.set(e.id, e);
-  const by = new Map();
-  for (const e of seen.values()) { if (!e || typeof e.n !== 'string' || !Number.isFinite(e.v) || (!all && e.at < day)) continue; const who = e.p || e.n, o = by.get(who); if (o) GAMES[g].add(o, e); else by.set(who, { n: /^\d{5}$/.test(e.n) ? e.n.slice(0, 3) + '**' : e.n, v: e.v, at: e.at }); }
-  return [...by.values()].sort(GAMES[g].sort).slice(0, 10);
-}
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
-function draw() {
-  for (const g in GAMES) {
-    const t = table(g), key = all + JSON.stringify(t.map(e => [e.n, e.v])), box = $(g); if (box.dataset.key === key) continue; box.dataset.key = key;
-    if (!t.length) { box.replaceChildren(el('p', 'none', all ? '아직 기록이 없어요. 첫 1등이 되어보세요!' : '오늘은 아직 기록이 없어요. 첫 1등이 되어보세요!')); lead[g] = ''; continue; }
-    const top = el('div', 'first', ''), now = t[0].n + t[0].v; top.append(el('b', '', '1등'), el('span', 'n', t[0].n), el('span', 'v', GAMES[g].show(t[0].v)));
-    if (lead[g] !== undefined && lead[g] !== now) top.classList.add('new'); lead[g] = now;
-    const ol = el('ol', '', ''); ol.start = 2; for (const [i, e] of t.slice(1).entries()) { const li = el('li', '', ''); li.append(el('span', '', i + 2), el('span', 'n', e.n), el('span', '', GAMES[g].show(e.v))); ol.append(li); }
-    box.replaceChildren(top, ol);
-  }
-  $('note').textContent = !F.DB ? '지금은 이 노트북에서 나온 기록만 보여요.' : fail ? '인터넷이 끊겨서 순위가 늦을 수 있어요. 다시 연결하는 중이에요.' : '순위는 자동으로 새로고침돼요.';
-}
-// 새로 올라온 기록만 받아 온다. 지운 기록도 반영되게 가끔 전체를 다시 받는다
-async function pull() {
-  if (!F.DB || document.hidden) return; const full = Date.now() - fullAt > FULL;
-  try {
-    await Promise.all(Object.keys(GAMES).map(async g => {
-      const r = await fetch(F.url('scores/' + g, { orderBy: '"s"', startAt: full ? 0 : last[g] })); if (!r.ok) throw r.status; const d = await r.json() || {};
-      if (full) { remote[g].clear(); last[g] = 0; } for (const id in d) { remote[g].set(id, d[id]); last[g] = Math.max(last[g], d[id].s || 0); }
-    })); if (full) fullAt = Date.now(); fail = false;
-  } catch { fail = true; }
-}
-const tick = async () => { await pull(); draw(); };
-for (const v of [0, 1]) $('t' + v).onclick = () => { all = !!v; for (const k of [0, 1]) $('t' + k).setAttribute('aria-pressed', k === v); draw(); };
-draw(); tick(); setInterval(tick, POLL); addEventListener('storage', draw); addEventListener('pageshow', tick); document.addEventListener('visibilitychange', () => document.hidden || tick());
-}</script></body></html>
+<h1>내 놀이터</h1>
+<nav aria-label="놀이터"><a href="games/index.html"><img src="img/icon-festival.svg" alt="">축제 게임</a></nav>
+<div class="yard"><img src="img/playground.svg" alt=""></div>
+</body></html>

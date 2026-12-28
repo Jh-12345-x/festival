@@ -189,7 +189,7 @@ async function joinView(joined) {
   if (!joined) try { open = await (await getStore()).isOpen(); } catch (e) { return trouble(e); }
   if (!open) { app.innerHTML = `<div class="center"><h2>참여가 마감됐어요</h2><p>추첨 결과를 기다려 주세요.</p></div>`; return; }
   app.innerHTML = `
-  <a class="back" href="../index.html">← 뒤로가기</a>
+  <a class="back" href="../games/index.html">← 뒤로가기</a>
   <div class="lead"><h1>학번 적고<br>입장하기</h1><p>나를 데려온 친구의 학번도 적어 주세요. 그 친구 이름으로 제비가 한 장 들어가고, 마지막에 뽑아서 선물을 줘요.</p></div>
   <form novalidate>
     <div class="ticket">

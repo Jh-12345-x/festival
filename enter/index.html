@@ -48,13 +48,11 @@ footer a{color:var(--deep);font-size:14px;padding:12px;display:inline-block}
 .no{font:400 66px/1.1 var(--disp);letter-spacing:.12em;margin-right:-.12em;font-variant-numeric:tabular-nums}
 .stub{background:var(--paper);border-radius:12px;text-align:center;padding:24px 18px 20px;border-top:3px dotted var(--ink)}
 .stub b{font:400 23px var(--disp)}
-/* 제비함 */
-.box{position:relative;margin:8px auto 28px;width:270px;height:236px;overflow:hidden}
-.box .slip{position:absolute;left:50px;top:0;width:170px;background:var(--paper);text-align:center;padding:12px 0 14px;border-radius:6px;animation:drop 1.1s .35s cubic-bezier(.6,0,.8,.6) both}
-.box .slip .no{font-size:40px}
-.box .front{position:absolute;left:0;right:0;bottom:0;height:128px;background:var(--deep);border-radius:4px 4px 12px 12px;color:#fff;display:grid;place-items:center;font:400 32px var(--disp)}
-.box .front::before{content:"";position:absolute;top:0;left:32px;right:32px;height:9px;background:#0b3427;border-radius:0 0 6px 6px}
-@keyframes drop{to{transform:translateY(125px) rotate(-3deg)}}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-20px 0 12px;color:var(--ink);font:400 20px var(--disp);text-decoration:none}
+.ok{position:fixed;z-index:2;left:50%;bottom:24px;translate:-50% 0;width:min(424px,calc(100% - 36px));background:var(--deep);color:#fff;border-radius:12px;padding:14px 18px;text-align:center;animation:up .3s ease-out}
+.ok:empty{display:none}
+.ok b{display:block;font:400 25px/1.3 var(--disp)}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
 .center{text-align:center}
 .center h2{font-size:36px;margin-bottom:8px}
 .center .btn{margin-top:14px}
@@ -186,11 +184,12 @@ function pick(list) { // 모든 제비가 똑같은 확률이 되도록 치우�
 }
 
 /* ---------- 참가 화면 ---------- */
-async function joinView() {
-  let open;
-  try { open = await (await getStore()).isOpen(); } catch (e) { return trouble(e); }
+async function joinView(joined) {
+  let open = true;
+  if (!joined) try { open = await (await getStore()).isOpen(); } catch (e) { return trouble(e); }
   if (!open) { app.innerHTML = `<div class="center"><h2>참여가 마감됐어요</h2><p>추첨 결과를 기다려 주세요.</p></div>`; return; }
   app.innerHTML = `
+  <a class="back" href="../index.html">← 뒤로가기</a>
   <div class="lead"><h1>학번 적고<br>입장하기</h1><p>나를 데려온 친구의 학번도 적어 주세요. 그 친구 이름으로 제비가 한 장 들어가고, 마지막에 뽑아서 선물을 줘요.</p></div>
   <form novalidate>
     <div class="ticket">
@@ -200,9 +199,13 @@ async function joinView() {
     <p class="err" id="err" role="alert"></p>
     <button class="btn">입장하기</button>
     <p class="note">학번마다 한 번만 입장할 수 있어요. 추천인과 참여 목록은 운영자만 볼 수 있고, 게임을 시작할 때 입장한 학번인지 확인하는 데도 써요. 당첨된 추천인의 학번은 추첨 화면에 나와요.</p>
-  </form>`;
+  </form><div class="ok" id="ok" role="status"></div>`;
+  scrollTo(0, 0);
+  // 방금 입장한 결과를 잠깐 알려 준다. 다음 사람이 적기 시작하면 바로 사라진다
+  const ok = $('#ok');
+  if (joined) { ok.innerHTML = `<b>입장했어요!</b>${joined} 추천인의 제비가 한 장 늘었어요.`; setTimeout(() => { ok.textContent = ''; }, 5000); }
   const me = $('#me'), ref = $('#ref'), err = $('#err');
-  for (const i of [me, ref]) i.oninput = () => { i.value = i.value.replace(/\D/g, ''); err.textContent = ''; };
+  for (const i of [me, ref]) i.oninput = () => { i.value = i.value.replace(/\D/g, ''); err.textContent = ''; ok.textContent = ''; };
   $('form').onsubmit = e => {
     e.preventDefault();
     const stop = (i, t) => { err.textContent = t; i.focus(); };
@@ -220,17 +223,9 @@ function confirmView(me, ref) {
   $('#back').onclick = async () => { await joinView(); const m = $('#me'); if (m) { m.value = me; $('#ref').value = ref; } };
   $('#ok').onclick = async () => {
     const b = $('#ok'), k = $('#back'); b.disabled = k.disabled = true; b.textContent = '입장하는 중';
-    try { await store.join(me, ref); doneView(me, ref); }
+    try { await store.join(me, ref); joinView(ref); }
     catch (e) { $('#err').textContent = say(e); b.disabled = k.disabled = false; b.textContent = '맞아요, 입장할게요'; }
   };
-}
-function doneView(me, ref) {
-  app.innerHTML = `<div class="box" aria-hidden="true"><div class="slip"><div class="no">${ref}</div></div><div class="front">제비 추첨함</div></div>
-  <div class="center"><h2 tabindex="-1">입장했어요</h2><p>${ref} 추천인의 제비가 한 장 늘었어요.</p><p id="tip"></p><button class="btn" id="play">게임 하러 가기</button><button class="btn line" id="again">다음 사람 참여하기</button></div>`;
-  $('#tip').textContent = '게임을 시작할 때도 내 학번을 적어 주세요.';
-  // 같은 기기에서 이어서 할 때 게임 페이지가 한 번 읽고 지운다
-  $('#play').onclick = () => { try { sessionStorage.setItem('festival-sid', me); } catch {} location.href = '../index.html'; };
-  $('h2').focus(); $('#again').onclick = joinView;
 }
 function trouble(e, more = '') {
   app.innerHTML = `<div class="center"><h2>화면을 열지 못했어요</h2><p>${say(e)}</p>${more}<button class="btn" id="re">다시 시도</button></div>`;

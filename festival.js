@@ -44,8 +44,6 @@
   if (!game) return;
 
   // 여기부터는 게임 페이지에서만
-  // 같은 기기에서 입장 사이트를 거쳐 오면 학번이 sessionStorage에 있다. 노트북을 여럿이 쓰므로 한 번 쓰면 지운다
-  const ENTER = 'festival-sid', recent = () => { try { const v = sessionStorage.getItem(ENTER) || ''; return valid(v) ? v : ''; } catch { return ''; } };
   // 입장 등록을 안 한 학번인지. 확인이 안 되면 게임을 막지 않는다
   async function missing(v) { if (!DB) return false; try { const r = await fetch(url(`raffle/entries/${v}/at`), { signal: AbortSignal.timeout(2500) }); return r.ok && await r.json() === null; } catch { return false; } }
   let sid = '', gate;
@@ -53,7 +51,7 @@
   const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
   function ask() {
-    let warned = ''; const old = recent() || sid, go = s => { sid = s; try { sessionStorage.removeItem(ENTER); } catch {} gate.remove(); gate = null; document.activeElement?.blur(); };
+    let warned = ''; const old = sid, go = s => { sid = s; gate.remove(); gate = null; document.activeElement?.blur(); };
     const input = make('input', { type: 'text', id: 'fest-sid', inputMode: 'numeric', maxLength: 5, autocomplete: 'off', placeholder: '예: 11011' });
     const msg = make('p', { id: 'fest-msg' }); msg.setAttribute('role', 'alert');
     const start = make('button', { textContent: '게임 시작하기' });

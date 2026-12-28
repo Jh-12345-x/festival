@@ -61,7 +61,7 @@ function table(g) {
   const day = new Date().setHours(0, 0, 0, 0), seen = new Map(remote[g]);
   for (const e of F.load()) if (e.g === g && (!F.DB || !e.up)) seen.set(e.id, e);
   const by = new Map();
-  for (const e of seen.values()) { if (!e || typeof e.n !== 'string' || !Number.isFinite(e.v) || (!all && e.at < day)) continue; const who = e.p || e.n, o = by.get(who); if (o) GAMES[g].add(o, e); else by.set(who, { n: e.n, v: e.v, at: e.at }); }
+  for (const e of seen.values()) { if (!e || typeof e.n !== 'string' || !Number.isFinite(e.v) || (!all && e.at < day)) continue; const who = e.p || e.n, o = by.get(who); if (o) GAMES[g].add(o, e); else by.set(who, { n: /^\d{5}$/.test(e.n) ? e.n.slice(0, 3) + '**' : e.n, v: e.v, at: e.at }); }
   return [...by.values()].sort(GAMES[g].sort).slice(0, 10);
 }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };

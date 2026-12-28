@@ -3,15 +3,94 @@
     "scores": {
       "$game": {
         ".read": "$game === 'race' || $game === 'fps'",
-        ".indexOn": ["s"],
+        ".indexOn": [
+          "s"
+        ],
         "$id": {
-          ".write": "($game === 'race' || $game === 'fps') && !data.exists() && newData.exists()",
-          ".validate": "$id.length <= 40 && newData.hasChildren(['n', 'v', 'at', 's'])",
-          "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10" },
-          "v": { ".validate": "newData.isNumber() && (($game === 'race' && newData.val() >= 45 && newData.val() <= 1800) || ($game === 'fps' && newData.val() === 1))" },
-          "at": { ".validate": "newData.isNumber() && newData.val() <= now + 86400000 && newData.val() >= now - 604800000" },
-          "s": { ".validate": "newData.val() === now" },
-          "$other": { ".validate": false }
+          ".write": "($game === 'race' || $game === 'fps') && !data.exists() && newData.exists() && newData.parent().parent().parent().child('private').child($game).child($id).exists()",
+          ".validate": "$id.length <= 40 && newData.hasChildren(['n', 'p', 'v', 'at', 's'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9][0-9][0-9][*][*]$/)"
+          },
+          "p": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]+$/) && newData.val().length === 16"
+          },
+          "v": {
+            ".validate": "newData.isNumber() && (($game === 'race' && newData.val() >= 45 && newData.val() <= 1800) || ($game === 'fps' && newData.val() === 1))"
+          },
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 86400000 && newData.val() >= now - 604800000"
+          },
+          "s": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[0-9]{4}$/)",
+        ".write": "$code.matches(/^[0-9]{4}$/) && (!newData.exists() || !data.exists() || data.child('at').val() < now - 1800000)",
+        ".validate": "newData.hasChildren(['at', 'h'])",
+        "at": {
+          ".validate": "newData.val() === now"
+        },
+        "h": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "g": {
+          ".write": "data.parent().child('at').exists() && !data.exists() && newData.exists()",
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "m": {
+          ".write": "data.parent().child('at').exists() && !data.exists() && newData.exists()",
+          ".validate": "newData.val() === 'relay'"
+        },
+        "sa": {
+          "$id": {
+            ".write": "data.parent().parent().child('at').exists() && !data.exists()",
+            ".validate": "newData.isString() && newData.val().length < 6000"
+          }
+        },
+        "sb": {
+          "$id": {
+            ".write": "data.parent().parent().child('at').exists() && !data.exists()",
+            ".validate": "newData.isString() && newData.val().length < 6000"
+          }
+        },
+        "ra": {
+          ".write": "data.parent().child('at').exists() && newData.exists()",
+          ".validate": "newData.isString() && newData.val().length < 12000"
+        },
+        "rb": {
+          ".write": "data.parent().child('at').exists() && newData.exists()",
+          ".validate": "newData.isString() && newData.val().length < 12000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "private": {
+      "$game": {
+        "$id": {
+          ".write": "($game === 'race' || $game === 'fps') && !data.exists() && newData.exists() && newData.parent().parent().parent().child('scores').child($game).child($id).exists()",
+          ".validate": "newData.hasChildren(['sid', 'v', 'at'])",
+          "sid": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9][0-9][0-9][0-9][0-9]$/)"
+          },
+          "v": {
+            ".validate": "newData.isNumber()"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

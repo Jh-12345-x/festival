@@ -12,7 +12,7 @@ h1{font-size:34px}
 .tabs button{font:inherit;font-weight:700;color:#4a4d55;background:none;border:0;border-radius:6px;padding:8px 18px;min-height:40px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
 :focus-visible{outline:3px solid #1a73ff;outline-offset:3px}
-.apps{display:flex;justify-content:center;flex-wrap:wrap;gap:20px clamp(28px,4vw,56px);padding:14px 20px 26px}
+.apps{display:flex;justify-content:center;flex-wrap:wrap;gap:20px clamp(6px,4vw,56px);padding:14px 20px 26px}
 .app{width:132px;text-align:center;text-decoration:none;color:var(--ink);font-weight:700;border-radius:28px}
 .app img{display:block;width:116px;height:116px;margin:0 auto 10px;border-radius:26px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 18px -6px rgba(0,0,0,.4);transition:transform .18s}
 .app:hover img{transform:translateY(-4px)}.app:active img{transform:scale(.95)}
@@ -30,13 +30,14 @@ ol{list-style:none;padding:0}
 li{display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;padding:5px 0;border-top:1px solid rgba(255,255,255,.22);font-size:17px;font-weight:600}
 .new{animation:in .7s ease-out}@keyframes in{from{transform:translateX(-24px);opacity:0}}
 footer{padding:12px max(20px,2.6vw);font-size:14px;color:#4a4d55}
-@media(max-width:560px){h1{font-size:28px}.tabs button{padding:8px 13px}.app{width:112px}.app img{width:96px;height:96px;border-radius:22px}}
+@media(max-width:560px){.apps{gap:18px 4px;padding:14px 10px 22px}h1{font-size:28px}.tabs button{padding:8px 13px}.app{width:108px;font-size:15px}.app img{width:84px;height:84px;border-radius:20px}}
 /* 게임은 키보드로 하니 휴대폰에서는 순위만 보게 한다 */
-@media(hover:none) and (pointer:coarse){.app{pointer-events:none}.pc{display:block}}
+@media(hover:none) and (pointer:coarse){.app:not(.enter){pointer-events:none}.pc{display:block}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><h1 id="title">축제 게임</h1><div class="tabs" role="group" aria-label="순위 기간"><button id="t0" aria-pressed="true">오늘 순위</button><button id="t1" aria-pressed="false">전체 순위</button></div></header>
-<nav class="apps" aria-label="게임 고르기">
+<nav class="apps" aria-label="입장과 게임">
+<a class="app enter" href="enter/index.html"><img src="img/icon-enter.svg" alt="">입장</a>
 <a class="app" href="race/index.html"><img src="img/icon-race.jpg" alt="">APEX 타임어택</a>
 <a class="app" href="fps/index.html"><img src="img/icon-fps.jpg" alt="">부두 1대1</a>
 <p class="pc">게임은 노트북에서 할 수 있어요</p></nav>
@@ -48,7 +49,7 @@ footer{padding:12px max(20px,2.6vw);font-size:14px;color:#4a4d55}
 <script>{
 const $ = id => document.getElementById(id), F = window.Festival, POLL = 8000, FULL = 300000;
 const time = v => { const m = Math.round(v * 1000); return `${Math.floor(m / 60000)}:${String(Math.floor(m / 1000) % 60).padStart(2, '0')}.${String(m % 1000).padStart(3, '0')}`; };
-// 자동차는 이름마다 가장 빠른 기록, FPS는 이름마다 승수. 같으면 먼저 달성한 사람이 위
+// 자동차는 사람마다 가장 빠른 기록, FPS는 사람마다 승수. 같으면 먼저 달성한 사람이 위
 const GAMES = {
   race: { add: (o, e) => { if (e.v < o.v) { o.v = e.v; o.at = e.at; } }, sort: (a, b) => a.v - b.v || a.at - b.at, show: time },
   fps: { add: (o, e) => { o.v += 1; o.at = Math.max(o.at, e.at); }, sort: (a, b) => b.v - a.v || a.at - b.at, show: v => v + '승' },
@@ -60,7 +61,7 @@ function table(g) {
   const day = new Date().setHours(0, 0, 0, 0), seen = new Map(remote[g]);
   for (const e of F.load()) if (e.g === g && (!F.DB || !e.up)) seen.set(e.id, e);
   const by = new Map();
-  for (const e of seen.values()) { if (!e || typeof e.n !== 'string' || !Number.isFinite(e.v) || (!all && e.at < day)) continue; const o = by.get(e.n); if (o) GAMES[g].add(o, e); else by.set(e.n, { n: e.n, v: e.v, at: e.at }); }
+  for (const e of seen.values()) { if (!e || typeof e.n !== 'string' || !Number.isFinite(e.v) || (!all && e.at < day)) continue; const who = e.p || e.n, o = by.get(who); if (o) GAMES[g].add(o, e); else by.set(who, { n: e.n, v: e.v, at: e.at }); }
   return [...by.values()].sort(GAMES[g].sort).slice(0, 10);
 }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };

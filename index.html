@@ -1,13 +1,18 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>축제 게임</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>내 놀이터</title>
 <style>
 @font-face{font-family:"Black Han Sans";src:url(img/title.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--ink:#121315}
 *{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{display:flex;flex-direction:column;background:#fff;color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-x:clip}
-h1,h2{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400;line-height:1}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:14px max(20px,2.6vw)}
-h1{font-size:34px}
+h1,h2,h3{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400;line-height:1}
+header{flex:none;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px max(20px,calc(50vw - 524px)) 0;height:140px;background:linear-gradient(#7fcaf2,#cdeefc 84%);overflow:hidden}
+header::after{content:"";position:absolute;inset:auto 0 0;height:20px;background:#4caf5d}
+h1{position:relative;z-index:1;font-size:58px;padding-bottom:36px;white-space:nowrap}
+header img{position:relative;z-index:1;display:block;height:118px;margin-bottom:3px;flex:0 1 auto;object-fit:contain;object-position:100% 100%}
+.zone{width:min(1080px,100%);margin:0 auto;padding:0 16px 28px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding:20px 0 6px}
+h2{font-size:30px}
 .tabs{display:flex;background:#e9eaec;border-radius:8px;padding:4px}
 .tabs button{font:inherit;font-weight:700;color:#4a4d55;background:none;border:0;border-radius:6px;padding:8px 18px;min-height:40px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -17,9 +22,9 @@ h1{font-size:34px}
 .app img{display:block;width:116px;height:116px;margin:0 auto 10px;border-radius:26px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 18px -6px rgba(0,0,0,.4);transition:transform .18s}
 .app:hover img{transform:translateY(-4px)}.app:active img{transform:scale(.95)}
 .pc{display:none;flex-basis:100%;text-align:center;font-size:15px;color:#4a4d55}
-main{flex:1;align-self:center;width:min(1080px,100%);padding:0 16px;display:grid;gap:18px;align-content:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.ranks{display:grid;gap:18px;align-content:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
 article{display:flex;flex-direction:column;background:var(--field);color:#fff;padding-top:22px;border-radius:24px;min-height:140px}
-h2{font-size:24px;padding:0 24px}h2 small{font:600 15px/1.4 "Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;margin-left:10px;opacity:.9}
+h3{font-size:24px;padding:0 24px}h3 small{font:600 15px/1.4 "Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;margin-left:10px;opacity:.9}
 .rank{flex:1;padding:10px 24px 18px;font-variant-numeric:tabular-nums}
 .first{display:grid;grid-template-columns:44px 1fr auto;align-items:baseline;gap:0 12px;padding-bottom:8px}
 .first b{font:400 24px/1 "Black Han Sans","Malgun Gothic",sans-serif;color:var(--gold)}
@@ -29,22 +34,23 @@ h2{font-size:24px;padding:0 24px}h2 small{font:600 15px/1.4 "Pretendard","Malgun
 ol{list-style:none;padding:0}
 li{display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;padding:5px 0;border-top:1px solid rgba(255,255,255,.22);font-size:17px;font-weight:600}
 .new{animation:in .7s ease-out}@keyframes in{from{transform:translateX(-24px);opacity:0}}
-footer{padding:12px max(20px,2.6vw);font-size:14px;color:#4a4d55}
-@media(max-width:560px){.apps{gap:18px 4px;padding:14px 10px 22px}h1{font-size:28px}.tabs button{padding:8px 13px}.app{width:108px;font-size:15px}.app img{width:84px;height:84px;border-radius:20px}}
+#note{padding-top:14px;font-size:14px;color:#4a4d55}
+@media(max-width:560px){.apps{gap:18px 4px;padding:14px 10px 22px}header{height:104px;padding-top:10px}header img{height:auto;width:190px;margin-bottom:6px}h1{font-size:36px;padding-bottom:32px}h2{font-size:26px}.tabs button{padding:8px 13px}.app{width:108px;font-size:15px}.app img{width:84px;height:84px;border-radius:20px}}
 /* 터치 조작이 없는 게임은 class에 desk를 붙인다. 휴대폰에서는 흐리게 보이고 눌리지 않는다 */
 @media(hover:none) and (pointer:coarse){.app.desk{pointer-events:none}.app.desk img{opacity:.4}.apps:has(.desk) .pc{display:block}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1 id="title">축제 게임</h1><div class="tabs" role="group" aria-label="순위 기간"><button id="t0" aria-pressed="true">오늘 순위</button><button id="t1" aria-pressed="false">전체 순위</button></div></header>
+<header><h1 id="title">내 놀이터</h1><img src="img/playground.svg" alt=""></header>
+<section class="zone" aria-labelledby="fest"><div class="bar"><h2 id="fest">축제 게임</h2><div class="tabs" role="group" aria-label="순위 기간"><button id="t0" aria-pressed="true">오늘 순위</button><button id="t1" aria-pressed="false">전체 순위</button></div></div>
 <nav class="apps" aria-label="입장과 게임">
 <a class="app enter" href="enter/index.html"><img src="img/icon-enter.svg" alt="">입장</a>
 <a class="app" href="race/index.html"><img src="img/icon-race.jpg" alt="">APEX 타임어택</a>
 <a class="app" href="fps/index.html"><img src="img/icon-fps.jpg" alt="">부두 1대1</a>
 <p class="pc">흐리게 보이는 게임은 노트북에서 할 수 있어요</p></nav>
-<main>
-<article style="--field:#b5141b;--gold:#ffe08a"><h2>APEX 타임어택 <small>한 바퀴 기록 순위</small></h2><section class="rank" id="race" aria-label="APEX 타임어택 순위"></section></article>
-<article style="--field:#0b3442;--gold:#ffb061"><h2>부두 1대1 <small>이긴 횟수 순위</small></h2><section class="rank" id="fps" aria-label="부두 1대1 순위"></section></article>
-</main><footer id="note" role="status"></footer>
+<div class="ranks">
+<article style="--field:#b5141b;--gold:#ffe08a"><h3>APEX 타임어택 <small>한 바퀴 기록 순위</small></h3><section class="rank" id="race" aria-label="APEX 타임어택 순위"></section></article>
+<article style="--field:#0b3442;--gold:#ffb061"><h3>부두 1대1 <small>이긴 횟수 순위</small></h3><section class="rank" id="fps" aria-label="부두 1대1 순위"></section></article>
+</div><p id="note" role="status"></p></section>
 <script src="config.js"></script><script src="festival.js"></script>
 <script>{
 const $ = id => document.getElementById(id), F = window.Festival, POLL = 8000, FULL = 300000;

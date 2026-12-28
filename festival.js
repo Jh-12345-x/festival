@@ -50,8 +50,24 @@
   const $ = id => document.getElementById(id);
   const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
+  // 학번 다음에 뜨는 게임 방법. 설명과 조작법은 게임 화면에 있는 것을 그대로 가져와서, 게임이 바뀌면 같이 바뀐다.
+  // 여기에는 게임 화면에 없는 것만 적는다. touch는 휴대폰에서만 나온다
+  const HOW = {
+    race: { text: '#menu .l > p', keys: '#menu .l > dl' },
+    fps: { text: '#menu .sub', keys: '#settings dl', more: ['친구와 할 때는 한 명이 방을 만들고, 다른 한 명이 그 방 번호로 들어가요.', '시간이 지나면 구역이 좁아져요. 가운데로 모이세요.'], touch: ['오른쪽 아래 버튼', '발사, 점프, 장전, 확대'] },
+  }[game];
+  const close = () => { gate.remove(); gate = null; document.activeElement?.blur(); };
+  function how() {
+    const text = document.querySelector(HOW.text), keys = [...document.querySelectorAll(HOW.keys)].map(e => e.cloneNode(true)); if (!keys.length) return close();
+    if (HOW.touch) keys.find(e => e.classList.contains('tonly'))?.append(make('dt', { textContent: HOW.touch[0] }), make('dd', { textContent: HOW.touch[1] }));
+    const ok = make('button', { type: 'button', textContent: '확인했어요', onclick: close });
+    const box = make('div', { className: 'box' }, make('h2', { id: 'fest-how', textContent: '게임 방법' }), ...[text?.textContent, ...HOW.more || []].filter(Boolean).map(t => make('p', { textContent: t })), ...keys, ok);
+    gate.replaceChildren(box); gate.setAttribute('aria-labelledby', 'fest-how'); gate.scrollTop = 0; ok.focus({ preventScroll: true });
+  }
+
   function ask() {
-    let warned = ''; const old = sid, go = s => { sid = s; gate.remove(); gate = null; document.activeElement?.blur(); };
+    // 같은 사람이 이어서 할 때는 방법을 다시 띄우지 않는다
+    let warned = ''; const old = sid, go = s => { sid = s; s === old ? close() : how(); };
     const input = make('input', { type: 'text', id: 'fest-sid', inputMode: 'numeric', maxLength: 5, autocomplete: 'off', placeholder: '예: 11011' });
     const msg = make('p', { id: 'fest-msg' }); msg.setAttribute('role', 'alert');
     const start = make('button', { textContent: '게임 시작하기' });
@@ -67,20 +83,22 @@
     gate?.remove(); gate = make('div', { id: 'fest-gate' }, form); gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); document.body.append(gate); input.focus();
   }
   // 학번을 적는 동안에는 뒤에 있는 게임이 키를 받지 않게 한다
-  addEventListener('keydown', e => { if (gate) e.stopImmediatePropagation(); }, true);
+  addEventListener('keydown', e => { if (!gate) return; e.stopImmediatePropagation(); if (e.repeat && e.key === 'Enter') e.preventDefault(); }, true); // 엔터를 길게 눌러 방법 창까지 넘어가는 것도 막는다
   for (const t of ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove', 'pointerup']) addEventListener(t, e => { if (gate) e.stopImmediatePropagation(); }, { capture: true, passive: true });
 
   addEventListener('DOMContentLoaded', () => {
     document.head.append(make('style', { textContent: `#fest-home{position:fixed;left:20px;top:18px;z-index:5;color:#fff;background:rgba(0,0,0,.62);padding:9px 16px;border-radius:6px;font-weight:700;font-size:15px;text-decoration:none}#fest-home:hover{background:#000}
 #fest-gate{position:fixed;inset:0;z-index:50;display:flex;padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));overflow:auto;touch-action:auto;user-select:auto;-webkit-user-select:auto;background:rgba(8,10,14,.78);color:#121315;text-align:left;word-break:keep-all}
-#fest-gate form{width:min(400px,100%);background:#fff;border-radius:24px;padding:28px;display:grid;gap:12px;margin:auto}
+#fest-gate form,#fest-gate .box{width:min(400px,100%);background:#fff;border-radius:24px;padding:28px;display:grid;gap:12px;margin:auto}
+#fest-gate .box{width:min(500px,100%);max-width:none;color:#121315}#fest-gate h2{margin:0;font:inherit;font-size:26px;font-weight:900;line-height:1.2;letter-spacing:-.03em;color:inherit;text-shadow:none}#fest-gate .box button{margin-top:6px}#fest-gate .box p{font-size:16px;font-weight:400;line-height:1.5;color:#121315}
+#fest-gate dl{grid-template-columns:auto 1fr;gap:8px 16px;margin:4px 0;padding:14px 0 0;border-top:1px solid #d5d7dc;font-size:16px;line-height:1.4}#fest-gate dt{font-weight:800;color:#121315}#fest-gate dd{margin:0;color:#3a3d44}
 #fest-gate label{font-size:26px;font-weight:900;line-height:1.2;letter-spacing:-.03em}#fest-gate small{font-size:15px;line-height:1.5;color:#4a4d55}
 #fest-gate input{font:800 34px/1.2 inherit;font-size:34px;font-weight:800;font-family:inherit;width:100%;min-width:0;padding:12px 16px;border:2px solid #9a9ea8;border-radius:12px;background:#fff;color:#121315;letter-spacing:.06em}#fest-gate input::placeholder{color:#8b8f99;font-weight:500}
 #fest-gate p{margin:0;color:#b5141b;font-size:15px;font-weight:700}#fest-gate p:empty{display:none}
 #fest-gate button{font:inherit;font-size:18px;font-weight:800;min-width:0;border:0;border-radius:12px;padding:14px;background:#121315;color:#fff;cursor:pointer;filter:none}#fest-gate button::before,#fest-gate button::after{content:none}#fest-gate button:hover{background:#3a3d44}#fest-gate .keep{background:#e9eaec;color:#121315}#fest-gate .keep:hover{background:#d8dade}
 #fest-gate a{color:#4a4d55;font-size:15px;text-align:center;padding:6px}#fest-gate :focus-visible{outline:3px solid #1a73ff;outline-offset:2px}
 @media(max-width:700px),(max-height:480px){#fest-home{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));padding:8px 12px;font-size:14px}#fest-home span{display:none}}
-@media(max-height:480px){#fest-gate form{gap:8px;padding:16px 22px;width:min(520px,100%)}#fest-gate label{font-size:20px}#fest-gate input{font-size:24px;padding:7px 14px}#fest-gate button{padding:10px;font-size:16px}#fest-gate a{padding:2px}}` }));
+@media(max-height:480px){#fest-gate form{gap:8px;padding:16px 22px;width:min(520px,100%)}#fest-gate .box{gap:6px;padding:14px 22px;width:min(640px,100%)}#fest-gate h2{font-size:20px}#fest-gate .box p,#fest-gate dl{font-size:15px;line-height:1.4}#fest-gate dl{gap:3px 16px;padding-top:8px;margin:0}#fest-gate label{font-size:20px}#fest-gate input{font-size:24px;padding:7px 14px}#fest-gate button{padding:10px;font-size:16px}#fest-gate a{padding:2px}}` }));
     const menu = $('menu'), hud = $('hud'), end = $(game === 'race' ? 'done' : 'over'); if (!menu || !hud || !end) return;
     menu.append(make('a', { id: 'fest-home', href: '../games/index.html' }, '← ', make('span', { textContent: '게임 ' }), '목록', make('span', { textContent: '과 순위' })));
     const note = make('p', { className: 'sub', hidden: true }); note.setAttribute('role', 'status'); if (game === 'fps') end.querySelector('button').before(note);

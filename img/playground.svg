@@ -2,5 +2,11 @@
 <ellipse cx="225" cy="122" rx="205" ry="5" fill="#2f8f45" opacity=".55"/>
 <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="#0b3442" stroke-width="7" d="M42 120 58 38h104l16 82M58 38 48 88M162 38l10 50"/><path stroke="#0b3442" stroke-width="2.5" d="M84 40 74 92M104 40l-10 52M126 40v58M146 40v58"/></g>
 <path fill="#ff8a2b" d="M68 90h32a3 3 0 0 1 0 8H68a3 3 0 0 1 0-8z"/><path fill="#ffc83d" d="M121 96h30a3 3 0 0 1 0 8h-30a3 3 0 0 1 0-8z"/>
-<g><path fill="#0b3442" d="M240 46h6v76h-6zM280 46h6v76h-6z"/><path stroke="#0b3442" stroke-width="4" d="M243 62h40M243 77h40M243 92h40M243 107h40"/><path fill="#ffc83d" d="M234 26 263 6l29 20v6h-58z"/><path fill="#e8a81a" d="M263 6l29 20v6h-29z"/><path fill="#ffe08a" d="M240 32h46v14h-46z"/><path fill="none" stroke="#8f0f15" stroke-width="16" stroke-linecap="round" d="M288 52c34 4 40 62 82 64"/><path fill="none" stroke="#d81f27" stroke-width="16" stroke-linecap="round" d="M288 48c34 4 40 62 82 64"/><path fill="none" stroke="#ff6a63" stroke-width="4" stroke-linecap="round" d="M292 44c32 5 38 60 78 63"/></g>
+<g transform="translate(226 7) scale(.2478)"><path fill="none" stroke="#0b3442" stroke-width="13" d="M452 352V460M600 420V460"/>
+<path fill="none" stroke="#0b3442" stroke-width="11" d="M0 462 66 202M40 462 106 202M11 420h40M22 374h40M34 328h40M46 282h40M57 236h40"/>
+<path fill="none" stroke="#0b3442" stroke-width="16" d="M130 462V70M238 462V70"/><path fill="none" stroke="#0b3442" stroke-width="9" d="M130 142H238"/>
+<path fill="#ffe08a" d="M58 190H250V212H58z"/>
+<path fill="#ffc83d" d="M184 0 276 78H92z"/><path fill="#e8a81a" d="M184 0 276 78H184z"/>
+<path fill="none" stroke="#b5141b" stroke-width="40" stroke-linejoin="round" d="M236 188H262C304 188 330 210 360 243L450 342C490 386 516 414 570 414H640"/>
+<path fill="none" stroke="#ec3a3f" stroke-width="14" stroke-linecap="round" d="M240 170H264C312 170 342 194 374 230L464 329C500 369 526 396 572 396H638"/></g>
 <g><circle cx="410" cy="106" r="16" fill="#fff"/><path fill="#1f7fd6" d="M410 90a16 16 0 0 1 14 8l-14 8z"/><path fill="#d81f27" d="M424 114a16 16 0 0 1-14 8v-16z"/><path fill="#ffc83d" d="M396 114a16 16 0 0 1 0-16l14 8z"/></g></svg>

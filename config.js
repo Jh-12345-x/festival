@@ -2,5 +2,5 @@
 // 비워 두면 이 노트북에서 나온 기록만 보인다.
 window.FESTIVAL = {
   title: '축제 게임',
-  db: '',
+  db: 'https://festival-b08cf-default-rtdb.asia-southeast1.firebasedatabase.app/',
 };

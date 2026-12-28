@@ -45,7 +45,7 @@
 
   // 여기부터는 게임 페이지에서만
   // 입장 등록을 안 한 학번인지. 확인이 안 되면 게임을 막지 않는다
-  async function missing(v) { if (!DB) return false; try { const r = await fetch(url(`raffle/entries/${v}/at`), { signal: AbortSignal.timeout(2500) }); return r.ok && await r.json() === null; } catch { return false; } }
+  async function missing(v) { if (!DB || !window.FESTIVAL.checkEntry) return false; try { const r = await fetch(url(`raffle/entries/${v}/at`), { signal: AbortSignal.timeout(2500) }); return r.ok && await r.json() === null; } catch { return false; } }
   let sid = '', gate;
   const $ = id => document.getElementById(id);
   const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };

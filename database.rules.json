@@ -93,6 +93,51 @@
           }
         }
       }
+    },
+    "raffle": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email === root.child('raffle/admin').val()",
+      ".write": "auth != null && auth.token.email_verified === true && auth.token.email === root.child('raffle/admin').val()",
+      "admin": {
+        ".write": "auth != null && auth.token.email_verified === true && !data.exists() && newData.val() === auth.token.email",
+        ".validate": "newData.isString()"
+      },
+      "open": {
+        ".read": true,
+        ".validate": "newData.isBoolean()"
+      },
+      "entries": {
+        "$id": {
+          ".write": "!data.exists() && newData.exists() && root.child('raffle/open').val() !== false",
+          ".validate": "$id.matches(/^[0-9]{5}$/) && newData.hasChildren(['ref', 'at'])",
+          "ref": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]{5}$/) && newData.val() !== $id"
+          },
+          "at": {
+            ".read": true,
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "wins": {
+        "$id": {
+          ".validate": "$id.matches(/^[0-9]{5}$/) && newData.hasChildren(['count', 'at'])",
+          "count": {
+            ".validate": "newData.isNumber()"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
     }
   }
 }

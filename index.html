@@ -31,16 +31,16 @@ li{display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;padding:5px 0;bor
 .new{animation:in .7s ease-out}@keyframes in{from{transform:translateX(-24px);opacity:0}}
 footer{padding:12px max(20px,2.6vw);font-size:14px;color:#4a4d55}
 @media(max-width:560px){.apps{gap:18px 4px;padding:14px 10px 22px}h1{font-size:28px}.tabs button{padding:8px 13px}.app{width:108px;font-size:15px}.app img{width:84px;height:84px;border-radius:20px}}
-/* 게임은 키보드로 하니 휴대폰에서는 순위만 보게 한다 */
-@media(hover:none) and (pointer:coarse){.app:not(.enter){pointer-events:none}.pc{display:block}}
+/* 터치 조작이 없는 게임은 class에 desk를 붙인다. 휴대폰에서는 흐리게 보이고 눌리지 않는다 */
+@media(hover:none) and (pointer:coarse){.app.desk{pointer-events:none}.app.desk img{opacity:.4}.apps:has(.desk) .pc{display:block}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><h1 id="title">축제 게임</h1><div class="tabs" role="group" aria-label="순위 기간"><button id="t0" aria-pressed="true">오늘 순위</button><button id="t1" aria-pressed="false">전체 순위</button></div></header>
 <nav class="apps" aria-label="입장과 게임">
 <a class="app enter" href="enter/index.html"><img src="img/icon-enter.svg" alt="">입장</a>
-<a class="app" href="race/index.html"><img src="img/icon-race.jpg" alt="">APEX 타임어택</a>
-<a class="app" href="fps/index.html"><img src="img/icon-fps.jpg" alt="">부두 1대1</a>
-<p class="pc">게임은 노트북에서 할 수 있어요</p></nav>
+<a class="app desk" href="race/index.html"><img src="img/icon-race.jpg" alt="">APEX 타임어택</a>
+<a class="app desk" href="fps/index.html"><img src="img/icon-fps.jpg" alt="">부두 1대1</a>
+<p class="pc">흐리게 보이는 게임은 노트북에서 할 수 있어요</p></nav>
 <main>
 <article style="--field:#b5141b;--gold:#ffe08a"><h2>APEX 타임어택 <small>한 바퀴 기록 순위</small></h2><section class="rank" id="race" aria-label="APEX 타임어택 순위"></section></article>
 <article style="--field:#0b3442;--gold:#ffb061"><h2>부두 1대1 <small>이긴 횟수 순위</small></h2><section class="rank" id="fps" aria-label="부두 1대1 순위"></section></article>

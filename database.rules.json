@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "scores": {
+      "$game": {
+        ".read": "$game === 'race' || $game === 'fps'",
+        ".indexOn": ["s"],
+        "$id": {
+          ".write": "($game === 'race' || $game === 'fps') && !data.exists() && newData.exists()",
+          ".validate": "$id.length <= 40 && newData.hasChildren(['n', 'v', 'at', 's'])",
+          "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10" },
+          "v": { ".validate": "newData.isNumber() && (($game === 'race' && newData.val() >= 45 && newData.val() <= 1800) || ($game === 'fps' && newData.val() === 1))" },
+          "at": { ".validate": "newData.isNumber() && newData.val() <= now + 86400000 && newData.val() >= now - 604800000" },
+          "s": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

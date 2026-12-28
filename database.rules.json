@@ -16,7 +16,7 @@
             ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]+$/) && newData.val().length === 16"
           },
           "v": {
-            ".validate": "newData.isNumber() && (($game === 'race' && newData.val() >= 40 && newData.val() <= 1800) || ($game === 'fps' && newData.val() === 1))"
+            ".validate": "newData.isNumber() && (($game === 'race' && newData.val() >= 45 && newData.val() <= 1800) || ($game === 'fps' && newData.val() === 1))"
           },
           "at": {
             ".validate": "newData.isNumber() && newData.val() <= now + 86400000 && newData.val() >= now - 604800000"

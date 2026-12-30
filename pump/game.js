@@ -26,13 +26,14 @@ class Player {
 function tick(at, f = 1500) { const o = ctx.createOscillator(), g = ctx.createGain(); at = Math.max(at, ctx.currentTime); o.frequency.value = f; g.gain.setValueAtTime(.35, at); g.gain.exponentialRampToValueAtTime(.001, at + .05); o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + .06); }
 
 // ---- 버튼: 우노 신호와 키보드가 모두 press(번호 0~9)로 들어온다 ----
-const PAD = { KeyQ: 0, KeyE: 1, KeyS: 2, KeyZ: 3, KeyC: 4, KeyR: 5, KeyY: 6, KeyG: 7, KeyV: 8, KeyN: 9 }, PC = { KeyA: 3, KeyS: 0, KeyD: 2, KeyF: 1, KeyG: 4, KeyH: 8, KeyJ: 5, KeyK: 7, KeyL: 6, Semicolon: 9 }, NUM = { Numpad7: 0, Numpad9: 1, Numpad5: 2, Numpad1: 3, Numpad3: 4 };
-const COLOR = ['#e5383b', '#e5383b', '#ffc21a', '#2a8cf0', '#2a8cf0'], NAMES = ['↖', '↗', '가운데', '↙', '↘'], held = new Set();
-const lamps = [], spots = []; for (const [id, list, tag] of [['pads', lamps, 'i'], ['mpads', spots, 'i']]) for (const p of [0, 1]) { const box = mk('div', { className: 'pad' }); [[0, 0], [90, 0], [45, 45], [0, 90], [90, 90]].forEach(([x, y], i) => { const b = mk(tag); b.style.cssText = `left:${x}px;top:${y}px;background:${COLOR[i]}`; box.append(b); list.push(b); }); box.append(mk('small', { textContent: p ? '오른쪽 버튼' : '왼쪽 버튼' })); $(id).append(box); }
+const PAD = { KeyQ: 0, KeyE: 1, KeyS: 2, KeyZ: 3, KeyC: 4 }, PC = { KeyA: 3, KeyS: 0, KeyD: 2, KeyF: 1, KeyG: 4 }, NUM = { Numpad7: 0, Numpad9: 1, Numpad5: 2, Numpad1: 3, Numpad3: 4 };
+// 진짜 버튼과 같은 색: 위 두 개 빨강, 가운데 파랑, 아래 두 개 노랑. INK는 그 위에 쓰는 글자 색
+const COLOR = ['#e5383b', '#e5383b', '#2a8cf0', '#ffc21a', '#ffc21a'], INK = ['#fff', '#fff', '#fff', '#121315', '#121315'], held = new Set();
+const lamps = [], spots = []; for (const [id, list] of [['pads', lamps], ['mpads', spots]]) { const box = mk('div', { className: 'pad' }); [[0, 0], [90, 0], [45, 45], [0, 90], [90, 90]].forEach(([x, y], i) => { const b = mk('i'); b.style.cssText = `left:${x}px;top:${y}px;background:${COLOR[i]};color:${INK[i]}`; box.append(b); list.push(b); }); $(id).append(box); }
 // 버튼 자리: 우노가 보낸 번호 r은 pads[r]번 자리의 버튼이다. 항상 10개가 하나씩 짝을 이룬다
 const okPads = a => Array.isArray(a) && a.length === 10 && [...a].sort((x, y) => x - y).every((v, i) => v === i), PLAIN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 let pads = ls.get('pads', PLAIN), want = null; if (!okPads(pads)) pads = [...PLAIN];
-const spotName = i => `${i < 5 ? '왼쪽' : '오른쪽'} ${['왼쪽 위 빨강', '오른쪽 위 빨강', '가운데 노랑', '왼쪽 아래 파랑', '오른쪽 아래 파랑'][i % 5]}`;
+const spotName = i => ['왼쪽 위 빨강', '오른쪽 위 빨강', '가운데 파랑', '왼쪽 아래 노랑', '오른쪽 아래 노랑'][i];
 function setPads(a) { for (const i of [...held]) press(i, false); pads = [...a]; ls.set('pads', pads); }
 function ask5(list, one) { if (!list.length) { want = null; $('mapm').textContent = one ? '자리를 정했어요. 버튼을 눌러서 맞는지 확인해보세요.' : '다 정했어요. 버튼을 눌러서 맞는지 확인해보세요.'; } else { want = { list, one, used: want?.used || new Set() }; $('mapm').textContent = `${spotName(list[0])} 자리로 쓸 버튼을 누르세요.`; } spots.forEach((e, i) => e.classList.toggle('sel', want?.list[0] === i)); }
 function stopMap() { if (!want) return; want = null; $('mapm').textContent = ''; for (const e of spots) e.classList.remove('sel'); }
@@ -43,23 +44,23 @@ function serial(r, down, t) {
   const a = [...pads], to = want.list[0], from = a[r]; a[a.indexOf(to)] = from; a[r] = to; setPads(a); want.used.add(r); ask5(want.list.slice(1), want.one); press(to, true, t); // 원래 그 자리였던 버튼과 맞바꾼다
 }
 spots.forEach((e, i) => { e.textContent = ['↖', '↗', '●', '↙', '↘'][i % 5]; e.setAttribute('role', 'button'); e.tabIndex = 0; e.setAttribute('aria-label', spotName(i) + ' 자리 정하기'); e.onclick = () => askMap([i], true); e.onkeydown = v => { if (v.key === 'Enter') e.onclick(); }; });
-$('map5').onclick = () => askMap([0, 1, 2, 3, 4]); $('map10').onclick = () => askMap([...PLAIN]); $('map0').onclick = () => { stopMap(); setPads(PLAIN); $('mapm').textContent = '처음 순서로 되돌렸어요.'; };
+$('map5').onclick = () => askMap([0, 1, 2, 3, 4]); $('map0').onclick = () => { stopMap(); setPads(PLAIN); $('mapm').textContent = '처음 순서로 되돌렸어요.'; };
 function press(i, down, t = now()) {
-  for (const l of [lamps, spots, caps]) l[i].classList.toggle('hit', down); if (down === held.has(i)) return; down ? held.add(i) : held.delete(i); if (!down) return;
+  for (const l of [lamps, spots, caps]) l[i]?.classList.toggle('hit', down); if (down === held.has(i)) return; down ? held.add(i) : held.delete(i); if (!down) return;
   if (cal) return cal(t);
   if ($('pw').open) return;
   if (screen === 'game') hit(i, t); else if (screen === 'select') menuKey(i % 5); else if (screen === 'result') resultKey(i % 5); else if (screen === 'edit') recHit(i % 5, t);
 }
 const typing = e => $('pw').open || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !['range', 'checkbox'].includes(e.target.type);
 // PC 모드: 화면의 다섯 칸을 왼쪽부터 A S D F G로 누른다. 글자가 아니라 자판 자리로 읽어서 한글 상태에서도 된다
-let pc = ls.get('pc', false) === true; const PCKEYS = [['A', 'S', 'D', 'F', 'G'], ['H', 'J', 'K', 'L', ';']], caps = {};
-PCKEYS.forEach((row, s) => { const box = mk('div', {}, ...row.map((k, i) => { const l = [3, 0, 2, 1, 4][i] + s * 5, e = caps[l] = mk('kbd', { textContent: k }); e.style.background = l % 5 === 2 ? '#9a6b00' : COLOR[l % 5]; return e; }), mk('span', { textContent: s ? '둘이 할 때 오른쪽 사람' : '' })); $('kbd').append(box); });
+let pc = ls.get('pc', false) === true; const PCKEYS = 'ASDFG', caps = [];
+$('kbd').append(mk('div', {}, ...[...PCKEYS].map((k, i) => { const l = [3, 0, 2, 1, 4][i], e = caps[l] = mk('kbd', { textContent: k }); e.style.cssText = `background:${COLOR[l]};color:${INK[l]}`; return e; })));
 function setPc(v) {
   for (const i of [...held]) press(i, false); pc = v; ls.set('pc', v); $('pc').setAttribute('aria-pressed', v); $('pc').textContent = v ? 'PC 모드 켜짐 (누르면 꺼져요)' : 'PC 모드 켜기'; $('pads').hidden = v; $('kbd').hidden = !v; for (const b of links) if (!b.closest('#admin')) b.hidden = v;
   $('k1').textContent = v ? 'A G 곡 바꾸기' : '↙ ↘ 곡 바꾸기'; $('k2').textContent = v ? 'D로 시작' : '가운데 버튼으로 시작'; $('k3').textContent = v ? 'S F' : '↖ ↗'; $('next').textContent = v ? '끝내기 (D)' : '끝내기 (가운데 버튼)'; $('again').textContent = v ? '한 곡 더 하기 (A)' : '한 곡 더 하기 (↙ 버튼)'; $('ek').textContent = v ? 'A S D F G' : 'Q E S Z C';
 }
 $('pc').onclick = () => setPc(!pc);
-const code = e => (pc ? PC : PAD)[e.code] ?? (e.code in NUM ? NUM[e.code] + (two ? 5 : 0) : undefined);
+const code = e => (pc ? PC : PAD)[e.code] ?? (e.code in NUM ? NUM[e.code] : undefined);
 addEventListener('keydown', e => {
   if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const i = code(e);
   if (i !== undefined) { e.preventDefault(); if (!e.repeat) press(i, true, e.timeStamp / 1000); return; }
@@ -131,17 +132,14 @@ function board(k) {
 }
 
 // ---- 첫 화면 ----
-let two = false, sids = ['', '']; const okSid = s => /^[0-9]{5}$/.test(s), hide = s => s.slice(0, 3) + '**';
-function mode(v) { two = v; $('m1').setAttribute('aria-pressed', !v); $('m2').setAttribute('aria-pressed', v); $('p2').hidden = !v; $('l1').textContent = v ? '왼쪽 사람 학번' : '학번'; $('werr').textContent = ''; $('s1').focus(); }
-$('m1').onclick = () => mode(false); $('m2').onclick = () => mode(true);
-function home(clear = true) { if (clear) { $('s1').value = $('s2').value = ''; warned = ''; } show('home'); $('werr').textContent = ''; $('s1').focus(); }
+let sid = ''; const okSid = s => /^[0-9]{5}$/.test(s), hide = s => s.slice(0, 3) + '**';
+function home(clear = true) { if (clear) { $('s1').value = ''; warned = ''; } show('home'); $('werr').textContent = ''; $('s1').focus(); }
 let warned = '', checking = false;
 $('who').onsubmit = async e => {
-  e.preventDefault(); if (checking) return; const v = [$('s1').value.trim(), two ? $('s2').value.trim() : ''], bad = !okSid(v[0]) ? 's1' : two && !okSid(v[1]) ? 's2' : '';
-  if (bad) { $('werr').textContent = '학번은 숫자 5자리로 적어주세요.'; $(bad).focus(); return; }
-  if (two && v[0] === v[1]) { $('werr').textContent = '두 사람의 학번이 같아요.'; $('s2').focus(); return; }
-  if (F?.missing && warned !== v.join()) { checking = true; const no = []; for (const s of v) if (s && await F.missing(s)) no.push(s); checking = false; if (screen !== 'home') return; if (no.length) { warned = v.join(); $('werr').textContent = `${no.join(', ')}은 아직 입장 등록이 안 된 학번이에요. 학번이 맞으면 한 번 더 눌러주세요.`; return; } }
-  sids = v; toSelect();
+  e.preventDefault(); if (checking) return; const v = $('s1').value.trim();
+  if (!okSid(v)) { $('werr').textContent = '학번은 숫자 5자리로 적어주세요.'; $('s1').focus(); return; }
+  if (F?.missing && warned !== v) { checking = true; const no = await F.missing(v); checking = false; if (screen !== 'home') return; if (no) { warned = v; $('werr').textContent = '아직 입장 등록이 안 된 학번이에요. 학번이 맞으면 한 번 더 눌러주세요.'; return; } }
+  sid = v; toSelect();
 };
 
 // ---- 곡 고르기 ----
@@ -168,8 +166,8 @@ async function play() {
   try {
     wake(); const buf = await audio(s); if (screen !== 'select') return;
     const notes = s.notes.filter(n => n[0] >= s.start && n[0] <= s.end).sort((a, b) => a[0] - b[0]);
-    const side = i => ({ sid: sids[i], notes: notes.map(([t, l]) => ({ t, l, j: null })), combo: 0, max: 0, got: 0, cnt: [0, 0, 0, 0], stray: 0, word: null, flash: Array(5).fill(-9), fx: Array(5).fill(-9), miss: 0 });
-    show('game'); size(); game = { s, sides: two ? [side(0), side(1)] : [side(0)], pl: new Player(buf, s.start, 1, 3, s.end, 1.2), pos: s.start - 3 }; requestAnimationFrame(frame);
+    const side = () => ({ sid, notes: notes.map(([t, l]) => ({ t, l, j: null })), combo: 0, max: 0, got: 0, cnt: [0, 0, 0, 0], stray: 0, word: null, flash: Array(5).fill(-9), fx: Array(5).fill(-9), miss: 0 });
+    show('game'); size(); game = { s, sides: [side()], pl: new Player(buf, s.start, 1, 3, s.end, 1.2), pos: s.start - 3 }; requestAnimationFrame(frame);
   } catch (e) { console.error(e); toast('이 곡을 재생할 수 없어요. 다른 곡을 골라주세요.'); }
   finally { starting = false; $('start').disabled = false; $('start').textContent = '이 곡으로 시작'; }
 }
@@ -190,7 +188,7 @@ function arrow(c, l, x, y, r, fill, line) {
 }
 function makeSprites(r, d) { return COLOR.map((col, l) => [[col, '#fff'], [null, '#6d7280'], [null, '#fff']].map(([f, s]) => { const e = document.createElement('canvas'); e.width = e.height = Math.ceil(r * 2.5 * d); const c = e.getContext('2d'); c.scale(d, d); arrow(c, l, r * 1.25, r * 1.25, r, f, s); return e; })); }
 const stamp = (c, sp, l, k, x, y, r, a = 1, z = 1) => { c.globalAlpha = a; const w = r * 2.5 * z; c.drawImage(sp[l][k], x - w / 2, y - w / 2, w, w); c.globalAlpha = 1; };
-function size() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g2.setTransform(d, 0, 0, d, 0, 0); unit = Math.min(H * .15, W / (two ? 13 : 7), 128); sprites = makeSprites(unit * .43, d); }
+function size() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g2.setTransform(d, 0, 0, d, 0, 0); unit = Math.min(H * .15, W / 7, 128); sprites = makeSprites(unit * .43, d); }
 addEventListener('resize', () => { if (screen === 'game') size(); });
 const text = (c, s, x, y, px, col, align = 'center', font = '"Black Han Sans","Malgun Gothic",sans-serif') => { c.font = `${px}px ${font}`; c.textAlign = align; c.fillStyle = col; c.fillText(s, x, y); };
 function frame() {
@@ -198,18 +196,18 @@ function frame() {
   c.fillStyle = '#0b0c10'; c.fillRect(0, 0, W, H);
   g.sides.forEach((p, si) => {
     while (p.miss < p.notes.length && (p.notes[p.miss].j !== null || p.notes[p.miss].t < at - LATE)) { const n = p.notes[p.miss++]; if (n.j === null) { n.j = 3; p.cnt[3]++; p.combo = 0; p.word = ['MISS', '#ff7b7b', T]; } }
-    const cx = two ? W * (si ? .73 : .27) : W / 2, x0 = cx - unit * 2.5, lx = l => x0 + unit * (LANES.indexOf(l) + .5);
+    const cx = W / 2, x0 = cx - unit * 2.5, lx = l => x0 + unit * (LANES.indexOf(l) + .5);
     c.fillStyle = '#171a22'; c.fillRect(x0 - 8, 0, unit * 5 + 16, H); c.fillStyle = '#262b38'; for (const e of [x0 - 8, x0 + unit * 5 + 4]) c.fillRect(e, 0, 4, H);
-    for (let l = 0; l < 5; l++) { const f = 1 - (T - p.flash[l]) / .18; if (f > 0) { c.globalAlpha = f * .35; c.fillStyle = COLOR[l]; c.fillRect(lx(l) - unit / 2, 0, unit, H); c.globalAlpha = 1; } stamp(c, sprites, l, held.has(l + si * 5) ? 2 : 1, lx(l), base, r, 1, held.has(l + si * 5) ? .92 : 1); if (pc) text(c, PCKEYS[si][LANES.indexOf(l)], lx(l), base + unit * .92, unit * .36, '#fff'); }
+    for (let l = 0; l < 5; l++) { const f = 1 - (T - p.flash[l]) / .18; if (f > 0) { c.globalAlpha = f * .35; c.fillStyle = COLOR[l]; c.fillRect(lx(l) - unit / 2, 0, unit, H); c.globalAlpha = 1; } stamp(c, sprites, l, held.has(l + si * 5) ? 2 : 1, lx(l), base, r, 1, held.has(l + si * 5) ? .92 : 1); if (pc) text(c, PCKEYS[LANES.indexOf(l)], lx(l), base + unit * .92, unit * .36, '#fff'); }
     for (let k = p.notes.length - 1; k >= 0; k--) { const n = p.notes[k]; if (n.j !== null && n.j < 3) continue; const y = base - (n.t - at) / view * base; if (y < -unit || y > H + unit) continue; stamp(c, sprites, n.l, 0, lx(n.l), y, r, n.j === 3 ? .3 : 1); }
     for (let l = 0; l < 5; l++) { const f = (T - p.fx[l]) / .25; if (f < 1) stamp(c, sprites, l, 2, lx(l), base, r, 1 - f, 1 + f * .5); }
     if (p.word && T - p.word[2] < .7) { const z = 1 + Math.max(0, .12 - (T - p.word[2])) * 2; text(c, p.word[0], cx, H * .42, unit * .62 * z, p.word[1]); if (p.word[3]) text(c, p.word[3], cx, H * .42 - unit * .62, unit * .22, '#fff'); }
     if (p.combo > 3) { text(c, p.combo, cx, H * .42 + unit * .85, unit * .78, '#fff'); text(c, 'COMBO', cx, H * .42 + unit * 1.15, unit * .24, '#c9cedb'); }
-    const sx = two ? cx : Math.max(x0 - 36, 150); c.save(); if (two) { c.fillStyle = 'rgba(11,12,16,.8)'; c.fillRect(x0 - 4, 12, unit * 5 + 8, 62); text(c, hide(p.sid), x0 + 8, 54, 26, '#fff', 'left'); text(c, score(p).toLocaleString(), x0 + unit * 5 - 8, 56, 34, '#ffd84a', 'right'); } else { text(c, hide(p.sid), sx, 74, 28, '#fff', 'right'); text(c, score(p).toLocaleString(), sx, 122, 44, '#ffd84a', 'right'); } c.restore();
+    const sx = Math.max(x0 - 36, 200); text(c, hide(p.sid), sx, 74, 28, '#fff', 'right'); text(c, score(p).toLocaleString(), sx, 122, 44, '#ffd84a', 'right');
   });
   const k = Math.max(0, Math.min(1, (at - g.s.start) / (g.s.end - g.s.start))); c.fillStyle = '#262b38'; c.fillRect(0, 0, W, 8); c.fillStyle = '#ffd84a'; c.fillRect(0, 0, W * k, 8);
   if (at < g.s.start) text(c, Math.ceil(g.s.start - at), W / 2, H * .5, unit * 1.6, '#fff');
-  if (!two && W > unit * 5 + 420) { text(c, g.s.title, W / 2 + unit * 2.5 + 32, 72, 26, '#fff', 'left'); text(c, 'Esc 그만하기', W / 2 + unit * 2.5 + 32, 104, 17, '#c9cedb', 'left', 'sans-serif'); }
+  if (W > unit * 5 + 420) { text(c, g.s.title, W / 2 + unit * 2.5 + 32, 72, 26, '#fff', 'left'); text(c, 'Esc 그만하기', W / 2 + unit * 2.5 + 32, 104, 17, '#c9cedb', 'left', 'sans-serif'); }
   if (at > g.s.end + .4) return finish(); requestAnimationFrame(frame);
 }
 function quit() { game?.pl.stop(); game = null; toSelect(); }
@@ -220,8 +218,7 @@ async function finish() {
   const g = game; game = null; g.pl.stop(); show('result'); resultAt = now(); $('rh').textContent = g.s.title; const last = g.s;
   const sc = g.sides.map(score), at = Date.now();
   $('res').replaceChildren(...g.sides.map((p, i) => { const v = sc[i], gr = v >= 95e4 ? 'S' : v >= 85e4 ? 'A' : v >= 7e5 ? 'B' : v >= 5e5 ? 'C' : 'D', dl = mk('dl'); [...WIN.map(w => w[1]), 'MISS'].forEach((n, k) => dl.append(mk('dt', { textContent: n }), mk('dd', { textContent: p.cnt[k] }))); dl.append(mk('dt', { textContent: '최고 콤보' }), mk('dd', { textContent: p.max }));
-    const head = two ? `${hide(p.sid)}${sc[0] !== sc[1] && v === Math.max(...sc) ? ' 승리!' : sc[0] === sc[1] ? ' 무승부' : ''}` : hide(p.sid);
-    return mk('div', { className: 'card' }, mk('h2', { textContent: head }), mk('div', { className: 'big grade', textContent: gr }), mk('div', { className: 'score', textContent: v.toLocaleString() }), dl, mk('p', { className: 'place', id: 'pl' + i, textContent: last.practice ? '연습곡이라 기록은 저장하지 않았어요.' : F ? '기록을 저장하고 있어요…' : '' })); }));
+    return mk('div', { className: 'card' }, mk('h2', { textContent: hide(p.sid) }), mk('div', { className: 'big grade', textContent: gr }), mk('div', { className: 'score', textContent: v.toLocaleString() }), dl, mk('p', { className: 'place', id: 'pl' + i, textContent: last.practice ? '연습곡이라 기록은 저장하지 않았어요.' : F ? '기록을 저장하고 있어요…' : '' })); }));
   if (last.practice || !F) return;
   for (const [i, p] of g.sides.entries()) if (sc[i] > 0) await F.submit('pump', p.sid, sc[i], at, at.toString(36) + '-' + i + Math.random().toString(36).slice(2, 8), { k: last.id, t: last.title.slice(0, 40) });
   const b = board(last.id), mine = F.load().filter(e => e.g === 'pump' && e.at === at);

@@ -1,0 +1,85 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>손펌프</title>
+<style>
+@font-face{font-family:"Black Han Sans";src:url(../img/title.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#121315;--blue:#1c3f94;--deep:#142e6e;--gold:#ffd84a;--mute:#4a4d55;--red:#e5383b;--yellow:#ffc21a;--sky:#2a8cf0}
+*{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--blue);color:#fff;font:17px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow:hidden}
+h1,h2,.big{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400;line-height:1.05}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;font-weight:800;padding:11px 18px;background:#e9eaec;color:var(--ink)}button:hover{background:#d5d8de}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--ink);color:#fff}.go:hover{background:#3a3d44}.gold{background:var(--gold);color:var(--ink)}.gold:hover{background:#ffe683}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.card :focus-visible,#admin :focus-visible{outline-color:#1a73ff}
+.screen{position:fixed;inset:0;overflow:auto;padding:22px clamp(18px,4vw,56px)}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:clamp(14px,4vh,40px)}.top>:first-child{margin-right:auto}
+.top a,.top button{color:#fff;background:var(--deep);font-size:15px;font-weight:700;text-decoration:none;padding:9px 15px;border-radius:9px}.top a:hover,.top button:hover{background:#0c1f50}
+.top .on{background:#0f7a43}.top .on:hover{background:#0f7a43}
+.wrap{width:min(1120px,100%);margin:0 auto}
+.two{display:grid;grid-template-columns:1.1fr minmax(320px,430px);gap:clamp(24px,5vw,72px);align-items:start}
+.card{background:#fff;color:var(--ink);border-radius:24px;padding:26px}
+#home h1{font-size:clamp(64px,9vw,120px);margin-bottom:18px}
+.how{display:grid;gap:10px;font-size:19px;font-weight:600;max-width:32em}
+.pads{display:flex;gap:34px;margin-top:28px}.pad{position:relative;width:132px;height:132px}.pad i{position:absolute;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 4px rgba(0,0,0,.18);opacity:.55}.pad i.hit{opacity:1;box-shadow:0 0 0 5px #fff}
+#mpads{margin:12px 0 30px}#mpads i{cursor:pointer;opacity:.75;font:800 17px/42px sans-serif;text-align:center;color:#fff}#mpads i.hit{opacity:1;box-shadow:0 0 0 5px var(--ink)}#mpads i.sel{opacity:1;box-shadow:0 0 0 4px #fff,0 0 0 9px #1a73ff}
+.pad small{position:absolute;inset:auto 0 -26px;text-align:center;font-size:14px;font-weight:700}
+.seg{display:flex;background:#e9eaec;border-radius:12px;padding:4px;margin-bottom:18px}.seg button{flex:1;background:none;color:var(--mute);padding:9px 6px;border-radius:9px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+label{display:block;font-weight:800}label small,.hint{font-weight:400;font-size:15px;color:var(--mute)}
+input[type=text],input[type=password]{width:100%;padding:10px 14px;border:2px solid #9a9ea8;border-radius:12px;background:#fff;color:var(--ink);font-weight:700}
+.sid{font-size:32px!important;letter-spacing:.06em;font-weight:800!important;margin:4px 0 14px}.sid::placeholder{color:#8b8f99;font-weight:500}
+.err{color:#b5141b;font-size:15px;font-weight:700}.err:empty{display:none}
+.card .go,.card .gold{width:100%;font-size:19px;padding:14px;margin-top:12px}
+#select h1,#admin h1{font-size:44px}
+.songs{display:grid;gap:10px;margin-top:18px}.song{display:grid;grid-template-columns:1fr auto;gap:0 16px;text-align:left;background:var(--deep);color:#fff;padding:16px 20px;border-radius:16px;font-size:22px}.song:hover{background:#10275e}.song[aria-current=true]{background:var(--gold);color:var(--ink)}
+.song span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.song small{font-size:15px;font-weight:600;grid-column:1/-1}.song b{font-size:16px;align-self:center}
+.keys{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px;font-size:16px;font-weight:600}
+ol.rank{list-style:none;padding:0;margin-top:10px;font-variant-numeric:tabular-nums}ol.rank li{display:grid;grid-template-columns:44px 1fr auto;padding:7px 0;border-top:1px solid #d5d7dc;font-weight:700}ol.rank li:first-child{border:0;font-size:25px;font-weight:900}
+#game{padding:0;background:#0b0c10;overflow:hidden}#cv{display:block;width:100%;height:100%}
+#result{background:var(--deep)}#result h1{font-size:40px;margin-bottom:20px}.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}.res .grade{font-size:110px;line-height:.95}.res .score{font-size:46px;font-weight:900;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.res dl,.tbl{display:grid;grid-template-columns:auto 1fr;gap:3px 20px;margin-top:12px;font-weight:700;font-variant-numeric:tabular-nums}.res dd{text-align:right;margin:0}
+.place{margin-top:12px;font-weight:800;font-size:19px;color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.res+.row{margin-top:22px}.res+.row button{font-size:19px;padding:14px 26px}
+#admin,#edit{background:#f3f4f6;color:var(--ink)}#admin .link.on{background:#0f7a43;color:#fff}#admin .top button,#edit .top button{background:#fff;color:var(--ink)}#admin .top button:hover,#edit .top button:hover{background:#dfe1e6}
+#admin section{background:#fff;border-radius:20px;padding:22px;margin-bottom:18px}#admin h2,#edit h2{font-size:24px;margin-bottom:8px}
+#list{display:grid;gap:10px;margin-top:14px}.item{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;border-top:1px solid #d5d7dc;padding-top:12px}.item small{color:var(--mute)}
+#drop.over{outline:3px dashed #1a73ff}
+.danger{background:#b5141b;color:#fff}.danger:hover{background:#8d0f15}
+dialog{border:0;border-radius:24px;padding:28px;width:min(420px,92vw);margin:auto;color:var(--ink)}dialog::backdrop{background:rgba(8,10,14,.75)}dialog h2{font-size:28px;margin-bottom:8px}dialog form{display:grid;gap:12px}
+#edit{display:grid;grid-template-columns:minmax(340px,1fr) minmax(330px,440px);gap:20px;padding:0 20px 0 0;overflow:hidden}#edit[hidden]{display:none}#ev{width:100%;height:100vh;display:block;background:#0b0c10;cursor:pointer}
+.tools{overflow:auto;height:100vh;padding:18px 4px 24px;display:grid;gap:14px;align-content:start}.tools fieldset{border:0;background:#fff;border-radius:16px;padding:14px 16px;display:grid;gap:9px}.tools legend{float:left;width:100%;font-weight:900;font-size:18px}.tools button{padding:8px 13px;font-size:15px}.tools button[aria-pressed=true]{background:#b5141b;color:#fff}.tools select{padding:7px;border-radius:9px;border:2px solid #9a9ea8;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--blue)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#121315;color:#fff;font-weight:700;padding:12px 20px;border-radius:12px;z-index:20;box-shadow:0 0 0 2px #fff}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+@media(max-height:720px){#home h1{font-size:72px;margin-bottom:10px}.top{margin-bottom:12px}.how{font-size:17px}.pads{margin-top:14px}.pad{transform:scale(.85);transform-origin:0 0;margin-right:-14px}.card{padding:20px}}
+</style></head><body>
+<div class="screen" id="home"><div class="wrap">
+ <div class="top"><a href="../games/index.html">← 게임 목록과 순위</a><button class="link" type="button">버튼 연결하기</button><button id="toAdmin" type="button">관리자</button></div>
+ <div class="two"><div><h1>손펌프</h1>
+  <div class="how"><p>화살표가 내려와서 아래쪽 칸에 딱 겹칠 때 같은 버튼을 누르세요.</p><p>박자에 맞을수록, 안 끊기고 이어갈수록 점수가 높아요.</p><p>화살표가 없는데 누르면 점수가 조금 깎여요.</p></div>
+  <div class="pads" id="pads"></div></div>
+ <form class="card" id="who" novalidate><div class="seg" role="group" aria-label="인원"><button type="button" id="m1" aria-pressed="true">혼자 하기</button><button type="button" id="m2" aria-pressed="false">둘이 하기</button></div>
+  <label for="s1"><span id="l1">학번</span></label><input type="text" class="sid" id="s1" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 11011">
+  <div id="p2" hidden><label for="s2">오른쪽 사람 학번</label><input type="text" class="sid" id="s2" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 11012"></div>
+  <p class="hint">이 학번으로 기록이 저장돼요. 순위에는 110**처럼 일부만 보여요.</p><p class="err" id="werr" role="alert"></p><button class="go">곡 고르기</button></form></div>
+</div></div>
+<div class="screen" id="select" hidden><div class="wrap"><div class="top"><button type="button" id="back">← 학번 다시 입력</button><button class="link" type="button">버튼 연결하기</button></div>
+ <div class="two"><div><h1>곡 고르기</h1><div class="songs" id="songs"></div><div class="keys"><span>↙ ↘ 곡 바꾸기</span><span>가운데 버튼으로 시작</span><span>↖ ↗ 화살표 속도: <b id="spd"></b></span></div></div>
+ <div class="card"><h2 id="rt"></h2><ol class="rank" id="rk"></ol><p class="hint" id="rn"></p><button class="go" id="start" type="button">이 곡으로 시작</button></div></div></div></div>
+<div class="screen" id="game" hidden><canvas id="cv"></canvas></div>
+<div class="screen" id="result" hidden><div class="wrap"><h1 id="rh"></h1><div class="res" id="res"></div><div class="row"><button class="gold" id="next" type="button">끝내기 (가운데 버튼)</button><button id="again" type="button">한 곡 더 하기 (↙ 버튼)</button></div></div></div>
+<div class="screen" id="admin" hidden><div class="wrap"><div class="top"><h1>관리자</h1><button type="button" id="out">나가기</button></div>
+ <section id="drop"><h2>곡 추가</h2><p class="hint">mp3 파일을 고르거나 여기로 끌어다 놓으세요. 박자를 찾아서 화살표를 자동으로 만들어요.</p><div class="row" style="margin-top:12px"><button class="go" id="add" type="button">mp3 고르기</button><label class="row">난이도 <select id="lv"><option value="easy">쉬움</option><option value="normal" selected>보통</option><option value="hard">어려움</option></select></label></div><p id="prog" role="status" style="font-weight:800;margin-top:10px"></p><input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.pump" multiple hidden></section>
+ <section><h2>곡 목록</h2><p class="hint">곡과 버튼 자리는 이 컴퓨터의 이 브라우저에만 저장돼요. 다른 컴퓨터에서 쓰려면 파일로 저장해서 옮긴 뒤 불러오세요.</p><div class="row" style="margin-top:10px"><button type="button" id="save">곡 전부 파일로 저장</button><button type="button" id="loadp">저장한 파일 불러오기</button></div><div id="list"></div></section>
+ <section><h2>버튼 자리 정하기</h2><p class="hint">선을 순서 없이 꽂았어도 괜찮아요. 아래 그림에서 자리를 누른 다음, 그 자리로 쓸 진짜 버튼을 누르세요.</p><div class="row" style="margin-top:12px"><button class="link" type="button">버튼 연결하기</button><button type="button" class="go" id="map5">왼쪽 5개 차례대로 정하기</button><button type="button" id="map10">10개 차례대로 정하기</button><button type="button" id="map0">처음으로 되돌리기</button></div><p id="mapm" role="status" style="font-weight:800;margin-top:12px;min-height:1.5em"></p><div class="pads" id="mpads"></div></section>
+ <section><h2>소리와 박자 맞추기</h2><p class="hint">박자에 맞게 눌렀는데 계속 늦거나 빠르다고 나올 때 쓰세요. 블루투스 스피커를 쓰면 꼭 한 번 해주세요.</p><div class="row" style="margin-top:10px"><button type="button" id="cal">딱딱 소리에 맞춰 눌러서 맞추기</button><button type="button" id="sm">-10</button><b id="sync"></b><button type="button" id="sp">+10</button></div><p id="calm" role="status" style="font-weight:800;margin-top:8px"></p></section>
+ <section><h2>비밀번호</h2><button type="button" id="repw">비밀번호 바꾸기</button></section></div></div>
+<div class="screen" id="edit" hidden><canvas id="ev"></canvas><div class="tools">
+ <div class="row"><button type="button" class="go" id="esave">저장하고 나가기</button><button type="button" id="ecancel">그냥 나가기</button></div>
+ <label>곡 이름 <small>순위표에 보여요</small><input type="text" id="etitle" maxlength="40"></label>
+ <fieldset><legend id="etime"></legend><input type="range" id="eseek" min="0" step="0.01" aria-label="곡 위치"><div class="row"><button type="button" class="go" id="eplay">재생 (스페이스)</button><select id="erate" aria-label="재생 빠르기"><option value="1">원래 빠르기</option><option value="0.75">조금 느리게</option><option value="0.5">절반 빠르기</option></select><label class="row"><input type="checkbox" id="etick" checked> 화살표마다 딱 소리</label></div></fieldset>
+ <fieldset><legend>화살표 고치기</legend><p class="hint">왼쪽 화면을 누르면 화살표가 생기고, 다시 누르면 없어져요. 마우스 휠로 앞뒤로 움직여요.</p><div class="row"><label class="row">칸 간격 <select id="ediv"><option value="1">1박자</option><option value="2" selected>반 박자</option><option value="4">반의 반 박자</option><option value="3">셋으로 나누기</option></select></label><button type="button" id="eundo">되돌리기</button></div><button type="button" id="erec" aria-pressed="false">버튼을 직접 쳐서 만들기</button><p class="hint">켜고 재생하면 지나간 곳의 화살표가 지워지고, 버튼을 누른 대로 새로 생겨요. 키보드는 Q E S Z C예요.</p></fieldset>
+ <fieldset><legend>자동으로 다시 만들기</legend><div class="row"><select id="elv" aria-label="난이도"><option value="easy">쉬움</option><option value="normal">보통</option><option value="hard">어려움</option></select><button type="button" id="emake">다시 만들기</button></div></fieldset>
+ <fieldset><legend>박자 <span id="ebpm"></span></legend><div class="row"><button type="button" id="ehalf">절반으로</button><button type="button" id="edbl">두 배로</button><button type="button" id="em">전체 10ms 앞으로</button><button type="button" id="ep">전체 10ms 뒤로</button></div></fieldset>
+ <fieldset><legend>쓸 구간 <span id="erange"></span></legend><div class="row"><button type="button" id="efrom">지금 위치를 시작으로</button><button type="button" id="eto">지금 위치를 끝으로</button><button type="button" id="eall">곡 전체 쓰기</button></div></fieldset></div></div>
+<dialog id="pw"><form method="dialog"><h2 id="pwh"></h2><p class="hint" id="pwt"></p><input type="password" id="pwi" aria-labelledby="pwh" autocomplete="off"><p class="err" id="pwe" role="alert"></p><button class="go" id="pwok">확인</button><button type="button" id="pwx">취소</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="../config.js"></script><script src="../festival.js"></script><script src="chart.js"></script><script src="game.js"></script>
+</body></html>

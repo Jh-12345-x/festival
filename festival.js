@@ -17,11 +17,11 @@
     return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
   }
 
-  // 기록 하나: g 게임, id 고유 번호, sid 학번, v 값(자동차는 초, FPS는 1승), at 시각, up 올렸는지
-  async function submit(g, sid, v, at = Date.now(), id = at.toString(36) + '-' + Math.random().toString(36).slice(2, 8)) {
+  // 기록 하나: g 게임, id 고유 번호, sid 학번, v 값(자동차는 초, FPS는 1승, 손펌프는 점수), at 시각, up 올렸는지. 손펌프는 k 곡 번호, t 곡 이름도 있다
+  async function submit(g, sid, v, at = Date.now(), id = at.toString(36) + '-' + Math.random().toString(36).slice(2, 8), more = {}) {
     if (!valid(sid) || !Number.isFinite(v)) return;
     const p = await person(sid), l = load(); if (l.some(e => e.g === g && e.id === id)) return;
-    l.push({ g, id, sid, p, n: mask(sid), v, at, up: 0 }); store(l); push();
+    l.push({ g, id, sid, p, n: mask(sid), v, at, up: 0, ...more }); store(l); push();
   }
   let busy = false;
   async function push() {
@@ -29,7 +29,7 @@
     try {
       for (const e of load().filter(e => !e.up)) {
         const r = await fetch(url(''), { method: 'PATCH', body: JSON.stringify({
-          [`scores/${e.g}/${e.id}`]: { n: e.n, p: e.p, v: e.v, at: e.at, s: { '.sv': 'timestamp' } },
+          [`scores/${e.g}/${e.id}`]: { n: e.n, p: e.p, v: e.v, at: e.at, s: { '.sv': 'timestamp' }, ...(e.k ? { k: e.k, t: e.t } : {}) },
           [`private/${e.g}/${e.id}`]: { sid: e.sid, v: e.v, at: e.at },
         }) });
         // 거절됐는데 이미 올라가 있으면 지난번에 응답만 못 받은 것이다
@@ -39,13 +39,13 @@
       }
     } catch {} finally { busy = false; }
   }
-  window.Festival = { DB, load, url, submit, push };
+  // 입장 등록을 안 한 학번인지. 확인이 안 되면 게임을 막지 않는다
+  async function missing(v) { if (!DB || !window.FESTIVAL.checkEntry) return false; try { const r = await fetch(url(`raffle/entries/${v}/at`), { signal: AbortSignal.timeout(2500) }); return r.ok && await r.json() === null; } catch { return false; } }
+  window.Festival = { DB, load, url, submit, push, missing };
   push(); setInterval(push, 15000); addEventListener('online', push);
   if (!game) return;
 
   // 여기부터는 게임 페이지에서만
-  // 입장 등록을 안 한 학번인지. 확인이 안 되면 게임을 막지 않는다
-  async function missing(v) { if (!DB || !window.FESTIVAL.checkEntry) return false; try { const r = await fetch(url(`raffle/entries/${v}/at`), { signal: AbortSignal.timeout(2500) }); return r.ok && await r.json() === null; } catch { return false; } }
   let sid = '', gate;
   const $ = id => document.getElementById(id);
   const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };

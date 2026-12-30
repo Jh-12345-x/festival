@@ -31,6 +31,7 @@ h1{font-size:44px}
 .ranks{display:grid;gap:18px;align-content:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
 article{display:flex;flex-direction:column;background:var(--field);color:#fff;padding-top:22px;border-radius:24px;min-height:140px}
 h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:24px;padding:0 24px}h2 small{font:600 15px/1.4 "Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;opacity:.9}
+.maps{display:flex;gap:8px;padding:12px 24px 0}.maps button{font:inherit;font-size:15px;font-weight:700;color:#fff;background:rgba(0,0,0,.22);border:0;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}.maps button[aria-pressed=true]{background:#fff;color:var(--field)}.maps :focus-visible{outline-color:#fff}
 .rank{flex:1;padding:10px 24px 18px;font-variant-numeric:tabular-nums}
 .first{display:grid;grid-template-columns:44px 1fr auto;align-items:baseline;gap:0 12px;padding-bottom:8px}
 .first b{font:400 24px/1 "Black Han Sans","Malgun Gothic",sans-serif;color:var(--gold)}
@@ -56,11 +57,11 @@ li{display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;padding:5px 0;bor
 <a class="app desk" href="../pump/index.html"><img src="../img/icon-pump.svg?2" alt="">손펌프</a>
 <p class="pc">흐리게 보이는 게임은 노트북에서 할 수 있어요</p></nav>
 <div class="ranks">
-<article style="--field:#b5141b;--gold:#ffe08a"><h2>APEX 타임어택 <small>한 바퀴 기록 순위</small></h2><section class="rank" id="race" aria-label="APEX 타임어택 순위"></section></article>
+<article style="--field:#b5141b;--gold:#ffe08a"><h2>APEX 타임어택 <small>한 바퀴 기록 순위</small></h2><div class="maps" role="group" aria-label="맵"><button data-map="b" aria-pressed="true">그랜드 서킷</button><button data-map="" aria-pressed="false">APEX 서킷</button></div><section class="rank" id="race" aria-label="APEX 타임어택 순위"></section></article>
 <article style="--field:#0b3442;--gold:#ffb061"><h2>SPECIFIC SOLDIER <small>이긴 횟수 순위</small></h2><section class="rank" id="fps" aria-label="SPECIFIC SOLDIER 순위"></section></article>
 <article class="wide" style="--field:#1c3f94;--gold:#ffd84a"><h2>손펌프 <small>곡별 최고 점수 순위</small></h2><div id="pump"></div></article>
 </div><p id="note" role="status"></p></main>
-<script src="../config.js"></script><script src="../festival.js"></script>
+<script src="../config.js"></script><script src="../festival.js?v=4"></script>
 <script>{
 const $ = id => document.getElementById(id), F = window.Festival, POLL = 8000, FULL = 300000;
 const time = v => { const m = Math.round(v * 1000); return `${Math.floor(m / 60000)}:${String(Math.floor(m / 1000) % 60).padStart(2, '0')}.${String(m % 1000).padStart(3, '0')}`; };
@@ -70,15 +71,15 @@ const GAMES = {
   fps: { add: (o, e) => { o.v += 1; o.at = Math.max(o.at, e.at); }, sort: (a, b) => b.v - a.v || a.at - b.at, show: v => v + '승' },
   pump: { add: (o, e) => { if (e.v > o.v || e.v === o.v && e.at < o.at) { o.v = e.v; o.at = e.at; } }, sort: (a, b) => b.v - a.v || a.at - b.at, show: v => v.toLocaleString() + '점' },
 };
-// 이 시각보다 먼저 나온 기록은 순위에 넣지 않는다. 자동차는 2026-12-28에 코스가 바뀌어서 예전 기록과 비교할 수 없다
-const SINCE = { race: Date.parse('2026-12-28T14:40:00Z') };
-const remote = { race: new Map(), fps: new Map(), pump: new Map() }, last = { race: 0, fps: 0, pump: 0 }, lead = {}; let all = false, fullAt = 0, fail = false;
+// 이 시각보다 먼저 나온 기록은 순위에 넣지 않는다. 자동차는 축제용 새 맵을 공개한 때부터 두 맵 모두 새로 시작한다
+const SINCE = { race: Date.parse('2026-12-30T15:06:00Z') };
+const remote = { race: new Map(), fps: new Map(), pump: new Map() }, last = { race: 0, fps: 0, pump: 0 }, lead = {}; let map = 'b', all = false, fullAt = 0, fail = false;
 
 const records = g => { const seen = new Map(remote[g]); for (const e of F.load()) if (e.g === g && (!F.DB || !e.up)) seen.set(e.id, e); return [...seen.values()]; };
 function table(g, song) {
   const day = new Date().setHours(0, 0, 0, 0);
   const by = new Map();
-  for (const e of records(g)) { if (!e || (song && e.k !== song) || typeof e.n !== 'string' || !Number.isFinite(e.v) || (!all && e.at < day) || e.at < SINCE[g]) continue; const who = e.p || e.n, o = by.get(who); if (o) GAMES[g].add(o, e); else by.set(who, { n: /^\d{5}$/.test(e.n) ? e.n.slice(0, 3) + '**' : e.n, v: e.v, at: e.at }); }
+  for (const e of records(g)) { if (!e || (song && e.k !== song) || (g === 'race' && (e.id.startsWith('b_') ? 'b' : '') !== map) || typeof e.n !== 'string' || !Number.isFinite(e.v) || (!all && e.at < day) || e.at < SINCE[g]) continue; const who = e.p || e.n, o = by.get(who); if (o) GAMES[g].add(o, e); else by.set(who, { n: /^\d{5}$/.test(e.n) ? e.n.slice(0, 3) + '**' : e.n, v: e.v, at: e.at }); }
   return [...by.values()].sort(GAMES[g].sort).slice(0, 10);
 }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
@@ -91,7 +92,7 @@ function draw() {
   const list = songs(), sig = JSON.stringify(list.map(s => [s.k, s.t])), pump = $('pump');
   if (pump.dataset.sig !== sig) { pump.dataset.sig = sig; pump.replaceChildren(...(list.length ? list : [{ k: '' }]).map(s => { const d = el('div', '', ''), r = el('section', 'rank', ''); r.id = 'pump' + s.k; if (s.t) { d.append(el('h3', '', s.t)); r.setAttribute('aria-label', s.t + ' 순위'); } d.append(r); return d; })); }
   for (const [g, song] of [['race'], ['fps'], ...(list.length ? list : [{ k: '' }]).map(s => ['pump', s.k])]) {
-    const id = g + (song || ''), t = table(g, song), key = all + JSON.stringify(t.map(e => [e.n, e.v])), box = $(id); if (box.dataset.key === key) continue; box.dataset.key = key;
+    const id = g + (song || ''), t = table(g, song), key = all + (g === 'race' ? map : '') + JSON.stringify(t.map(e => [e.n, e.v])), box = $(id); if (box.dataset.key === key) continue; box.dataset.key = key;
     if (!t.length) { box.replaceChildren(el('p', 'none', all ? '아직 기록이 없어요. 첫 1등이 되어보세요!' : '오늘은 아직 기록이 없어요. 첫 1등이 되어보세요!')); lead[id] = ''; continue; }
     const top = el('div', 'first', ''), now = t[0].n + t[0].v; top.append(el('b', '', '1등'), el('span', 'n', t[0].n), el('span', 'v', GAMES[g].show(t[0].v)));
     if (lead[id] !== undefined && lead[id] !== now) top.classList.add('new'); lead[id] = now;
@@ -106,11 +107,12 @@ async function pull() {
   try {
     await Promise.all(Object.keys(GAMES).map(async g => {
       const r = await fetch(F.url('scores/' + g, { orderBy: '"s"', startAt: full ? 0 : last[g] })); if (g === 'pump' && (r.status === 401 || r.status === 403)) return; /* 규칙을 아직 안 바꿨으면 손펌프만 비워 둔다 */ if (!r.ok) throw r.status; const d = await r.json() || {};
-      if (full) { remote[g].clear(); last[g] = 0; } for (const id in d) { remote[g].set(id, d[id]); last[g] = Math.max(last[g], d[id].s || 0); }
+      if (full) { remote[g].clear(); last[g] = 0; } for (const id in d) { remote[g].set(id, { ...d[id], id }); last[g] = Math.max(last[g], d[id].s || 0); }
     })); if (full) fullAt = Date.now(); fail = false;
   } catch { fail = true; }
 }
 const tick = async () => { await pull(); draw(); };
 for (const v of [0, 1]) $('t' + v).onclick = () => { all = !!v; for (const k of [0, 1]) $('t' + k).setAttribute('aria-pressed', k === v); draw(); };
+for (const b of document.querySelectorAll('.maps button')) b.onclick = () => { map = b.dataset.map; delete lead.race; for (const o of document.querySelectorAll('.maps button')) o.setAttribute('aria-pressed', o === b); draw(); };
 draw(); tick(); setInterval(tick, POLL); addEventListener('storage', draw); addEventListener('pageshow', tick); document.addEventListener('visibilitychange', () => document.hidden || tick());
 }</script></body></html>

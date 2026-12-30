@@ -18,7 +18,8 @@
   }
 
   // 기록 하나: g 게임, id 고유 번호, sid 학번, v 값(자동차는 초, FPS는 1승, 손펌프는 점수), at 시각, up 올렸는지. 손펌프는 k 곡 번호, t 곡 이름도 있다
-  async function submit(g, sid, v, at = Date.now(), id = at.toString(36) + '-' + Math.random().toString(36).slice(2, 8), more = {}) {
+  const newId = at => at.toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  async function submit(g, sid, v, at = Date.now(), id = newId(at), more = {}) {
     if (!valid(sid) || !Number.isFinite(v)) return;
     const p = await person(sid), l = load(); if (l.some(e => e.g === g && e.id === id)) return;
     l.push({ g, id, sid, p, n: mask(sid), v, at, up: 0, ...more }); store(l); push();
@@ -111,13 +112,17 @@
       if (!menu.hidden && played) { played = false; ask(); }
     };
     const watch = new MutationObserver(look); for (const e of [menu, hud, end]) watch.observe(e, { attributes: true, attributeFilter: ['hidden'] });
-    ask();
+    // 맵을 바꾸면 페이지가 다시 열린다. 같은 사람이니 학번을 다시 묻지 않는다
+    $('maps')?.addEventListener('click', e => { if (e.target.closest('button')?.getAttribute('aria-pressed') === 'false') try { sessionStorage.setItem('fest-sid', sid); } catch {} }, true);
+    let kept; try { kept = sessionStorage.getItem('fest-sid'); sessionStorage.removeItem('fest-sid'); } catch {}
+    if (valid(kept)) sid = kept; else ask();
   });
 
   // 자동차: 이름 칸을 대신 채워 등록한다. 게임 안의 순위표에도 가린 학번만 남는다
   function race() {
     const board = () => read('apex-ta-v2')?.board || [], had = new Set(board().map(e => e.id)); $('name').value = mask(sid); $('nameform').requestSubmit();
-    for (const e of board()) if (!had.has(e.id)) submit('race', sid, Math.floor(e.t * 1000 + 1e-6) / 1000, e.id);
+    // 순위를 맵별로 나누려고, 처음 맵(APEX 서킷)이 아니면 기록 번호 앞에 'b_'처럼 맵을 붙인다
+    for (const e of board()) if (!had.has(e.id)) submit('race', sid, Math.floor(e.t * 1000 + 1e-6) / 1000, e.id, (e.map ? e.map + '_' : '') + newId(e.id));
   }
   // FPS: 친구와의 경기에서 이긴 쪽만 1승을 올린다
   function fps(end, note) {

@@ -28,9 +28,24 @@ function tick(at, f = 1500) { const o = ctx.createOscillator(), g = ctx.createGa
 // ---- 버튼: 우노 신호와 키보드가 모두 press(번호 0~9)로 들어온다 ----
 const KEYS = { KeyQ: 0, KeyE: 1, KeyS: 2, KeyZ: 3, KeyC: 4, KeyR: 5, KeyY: 6, KeyG: 7, KeyV: 8, KeyN: 9 }, NUM = { Numpad7: 0, Numpad9: 1, Numpad5: 2, Numpad1: 3, Numpad3: 4 };
 const COLOR = ['#e5383b', '#e5383b', '#ffc21a', '#2a8cf0', '#2a8cf0'], NAMES = ['↖', '↗', '가운데', '↙', '↘'], held = new Set();
-const lamps = []; for (const p of [0, 1]) { const box = mk('div', { className: 'pad' }); [[0, 0], [90, 0], [45, 45], [0, 90], [90, 90]].forEach(([x, y], i) => { const b = mk('i'); b.style.cssText = `left:${x}px;top:${y}px;background:${COLOR[i]}`; box.append(b); lamps.push(b); }); box.append(mk('small', { textContent: p ? '오른쪽 버튼' : '왼쪽 버튼' })); $('pads').append(box); }
+const lamps = [], spots = []; for (const [id, list, tag] of [['pads', lamps, 'i'], ['mpads', spots, 'i']]) for (const p of [0, 1]) { const box = mk('div', { className: 'pad' }); [[0, 0], [90, 0], [45, 45], [0, 90], [90, 90]].forEach(([x, y], i) => { const b = mk(tag); b.style.cssText = `left:${x}px;top:${y}px;background:${COLOR[i]}`; box.append(b); list.push(b); }); box.append(mk('small', { textContent: p ? '오른쪽 버튼' : '왼쪽 버튼' })); $(id).append(box); }
+// 버튼 자리: 우노가 보낸 번호 r은 pads[r]번 자리의 버튼이다. 항상 10개가 하나씩 짝을 이룬다
+const okPads = a => Array.isArray(a) && a.length === 10 && [...a].sort((x, y) => x - y).every((v, i) => v === i), PLAIN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+let pads = ls.get('pads', PLAIN), want = null; if (!okPads(pads)) pads = [...PLAIN];
+const spotName = i => `${i < 5 ? '왼쪽' : '오른쪽'} ${['왼쪽 위 빨강', '오른쪽 위 빨강', '가운데 노랑', '왼쪽 아래 파랑', '오른쪽 아래 파랑'][i % 5]}`;
+function setPads(a) { for (const i of [...held]) press(i, false); pads = [...a]; ls.set('pads', pads); }
+function ask5(list, one) { if (!list.length) { want = null; $('mapm').textContent = one ? '자리를 정했어요. 버튼을 눌러서 맞는지 확인해보세요.' : '다 정했어요. 버튼을 눌러서 맞는지 확인해보세요.'; } else { want = { list, one, used: want?.used || new Set() }; $('mapm').textContent = `${spotName(list[0])} 자리로 쓸 버튼을 누르세요.`; } spots.forEach((e, i) => e.classList.toggle('sel', want?.list[0] === i)); }
+function stopMap() { if (!want) return; want = null; $('mapm').textContent = ''; for (const e of spots) e.classList.remove('sel'); }
+function askMap(list, one) { if (!port) { stopMap(); $('mapm').textContent = '먼저 우노를 꽂고 "버튼 연결하기"를 눌러주세요.'; return; } want = null; ask5(list, one); }
+function serial(r, down, t) {
+  if (!want || !down) return press(pads[r], down, t);
+  if (want.used.has(r)) { $('mapm').textContent = `방금 정한 버튼이에요. ${spotName(want.list[0])} 자리로 쓸 다른 버튼을 누르세요.`; return; }
+  const a = [...pads], to = want.list[0], from = a[r]; a[a.indexOf(to)] = from; a[r] = to; setPads(a); want.used.add(r); ask5(want.list.slice(1), want.one); press(to, true, t); // 원래 그 자리였던 버튼과 맞바꾼다
+}
+spots.forEach((e, i) => { e.textContent = ['↖', '↗', '●', '↙', '↘'][i % 5]; e.setAttribute('role', 'button'); e.tabIndex = 0; e.setAttribute('aria-label', spotName(i) + ' 자리 정하기'); e.onclick = () => askMap([i], true); e.onkeydown = v => { if (v.key === 'Enter') e.onclick(); }; });
+$('map5').onclick = () => askMap([0, 1, 2, 3, 4]); $('map10').onclick = () => askMap([...PLAIN]); $('map0').onclick = () => { stopMap(); setPads(PLAIN); $('mapm').textContent = '처음 순서로 되돌렸어요.'; };
 function press(i, down, t = now()) {
-  lamps[i].classList.toggle('hit', down); if (down === held.has(i)) return; down ? held.add(i) : held.delete(i); if (!down) return;
+  for (const l of [lamps, spots]) l[i].classList.toggle('hit', down); if (down === held.has(i)) return; down ? held.add(i) : held.delete(i); if (!down) return;
   if (cal) return cal(t);
   if ($('pw').open) return;
   if (screen === 'game') hit(i, t); else if (screen === 'select') menuKey(i % 5); else if (screen === 'result') resultKey(i % 5); else if (screen === 'edit') recHit(i % 5, t);
@@ -58,11 +73,11 @@ async function open(p) {
   try {
     while (p.readable) {
       const r = p.readable.getReader();
-      try { for (;;) { const { value, done } = await r.read(); if (done) break; const t = now(); rest += dec.decode(value, { stream: true }); const l = rest.split('\n'); rest = l.pop().slice(-20); for (const s of l) { const m = /^([0-9])([DU])$/.exec(s.trim()); if (m) press(+m[1], m[2] === 'D', t); } } }
+      try { for (;;) { const { value, done } = await r.read(); if (done) break; const t = now(); rest += dec.decode(value, { stream: true }); const l = rest.split('\n'); rest = l.pop().slice(-20); for (const s of l) { const m = /^([0-9])([DU])$/.exec(s.trim()); if (m) serial(+m[1], m[2] === 'D', t); } } }
       catch (e) { if (e.name === 'NetworkError') break; } finally { r.releaseLock(); }
     }
   } catch {}
-  try { await p.close(); } catch {} port = null; for (const i of [...held]) press(i, false); linkState('버튼 연결하기'); toast('버튼 연결이 끊겼어요. USB 선을 확인해주세요.');
+  try { await p.close(); } catch {} port = null; stopMap(); for (const i of [...held]) press(i, false); linkState('버튼 연결하기'); toast('버튼 연결이 끊겼어요. USB 선을 확인해주세요.');
 }
 if (navigator.serial) {
   for (const b of links) b.onclick = async () => { b.blur(); if (port) return toast('이미 연결됐어요. 버튼을 누르면 첫 화면의 그림에 불이 들어와요.'); try { open(await navigator.serial.requestPort()); } catch {} };
@@ -220,7 +235,7 @@ $('pw').querySelector('form').onsubmit = async e => {
   $('pw').close(); if (screen !== 'admin') toAdmin();
 };
 function toAdmin() { show('admin'); drawList(); drawSync(); navigator.storage?.persist?.(); }
-$('out').onclick = () => { cal = null; home(); };
+$('out').onclick = () => { cal = null; stopMap(); home(); };
 function drawList() {
   $('list').replaceChildren(...songs.map(s => { const del = mk('button', { type: 'button', textContent: '지우기' }); del.onclick = async () => { if (!del.classList.contains('danger')) { del.className = 'danger'; del.textContent = '정말 지우기'; setTimeout(() => { del.className = ''; del.textContent = '지우기'; }, 4000); return; } await store('readwrite', o => o.delete(s.id)); await reload(); drawList(); };
     return mk('div', { className: 'item' }, mk('div', {}, mk('b', { textContent: s.title }), mk('br'), mk('small', { textContent: `${LV[s.level]}, ${fmt(s.end - s.start)}, 화살표 ${s.notes.length}개, 빠르기 ${Math.round(Chart.bpmOf(s.beats))}` })), mk('div', { className: 'row' }, mk('button', { type: 'button', className: 'go', textContent: '듣고 고치기', onclick: () => openEdit(s) }), del)); }), ...(songs.length ? [] : [mk('p', { className: 'hint', textContent: '아직 곡이 없어요.' })]));
@@ -243,12 +258,12 @@ addEventListener('dragover', e => { e.preventDefault(); if (screen === 'admin') 
 addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); if (screen === 'admin') add([...e.dataTransfer.files]); });
 // 곡 파일: "PUMP1" + 설명 길이(4바이트) + 설명(JSON) + 음원들
 $('save').onclick = () => {
-  if (!songs.length) return toast('저장할 곡이 없어요.'); const head = new TextEncoder().encode(JSON.stringify(songs.map(({ audio, ...m }) => ({ ...m, size: audio.size, type: audio.type })))), len = new DataView(new ArrayBuffer(4)); len.setUint32(0, head.length);
+  if (!songs.length) return toast('저장할 곡이 없어요.'); const head = new TextEncoder().encode(JSON.stringify({ pads, songs: songs.map(({ audio, ...m }) => ({ ...m, size: audio.size, type: audio.type })) })), len = new DataView(new ArrayBuffer(4)); len.setUint32(0, head.length);
   const a = mk('a', { href: URL.createObjectURL(new Blob(['PUMP1', len.buffer, head, ...songs.map(s => s.audio)])), download: '손펌프 곡.pump' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 };
 async function unpack(f) {
-  const b = await f.arrayBuffer(); if (new TextDecoder().decode(b.slice(0, 5)) !== 'PUMP1') throw new Error('format'); const n = new DataView(b).getUint32(5), list = JSON.parse(new TextDecoder().decode(b.slice(9, 9 + n))); let at = 9 + n, c = 0;
-  for (const { size, type, ...m } of list) { if (!/^[0-9a-f]{12}$/.test(m.id) || !Array.isArray(m.notes) || !Array.isArray(m.beats) || at + size > b.byteLength) throw new Error('format'); await put({ ...m, title: String(m.title).slice(0, 40), audio: new Blob([b.slice(at, at + size)], { type }) }); at += size; c++; } cache.clear(); return c;
+  const b = await f.arrayBuffer(); if (new TextDecoder().decode(b.slice(0, 5)) !== 'PUMP1') throw new Error('format'); const n = new DataView(b).getUint32(5), info = JSON.parse(new TextDecoder().decode(b.slice(9, 9 + n))), list = Array.isArray(info) ? info : info.songs; let at = 9 + n, c = 0;
+  for (const { size, type, ...m } of list) { if (!/^[0-9a-f]{12}$/.test(m.id) || !Array.isArray(m.notes) || !Array.isArray(m.beats) || at + size > b.byteLength) throw new Error('format'); await put({ ...m, title: String(m.title).slice(0, 40), audio: new Blob([b.slice(at, at + size)], { type }) }); at += size; c++; } cache.clear(); if (okPads(info.pads)) setPads(info.pads); return c;
 }
 let cal = null; function drawSync() { $('sync').textContent = `${Math.round(sync * 1000)}ms`; }
 function setSync(v) { sync = Math.max(-.3, Math.min(.5, v)); ls.set('sync', Math.round(sync * 1000)); drawSync(); }
@@ -263,7 +278,7 @@ $('cal').onclick = () => {
 // ---- 듣고 고치기 ----
 let ed = null; const ev = $('ev'), ec = ev.getContext('2d');
 async function openEdit(s) {
-  toast('곡을 여는 중이에요…'); let buf; try { buf = await audio(s); } catch { return toast('이 곡을 열 수 없어요.'); } $('toast').hidden = true; if (screen !== 'admin') return;
+  stopMap();   toast('곡을 여는 중이에요…'); let buf; try { buf = await audio(s); } catch { return toast('이 곡을 열 수 없어요.'); } $('toast').hidden = true; if (screen !== 'admin') return;
   ed = { s, buf, notes: s.notes.map(n => [...n]), beats: [...s.beats], start: s.start, end: s.end, level: s.level, pos: s.start, pl: null, rec: false, undo: [], an: null, ticked: 0 };
   $('etitle').value = s.title; $('elv').value = s.level; $('eseek').max = buf.duration; $('erec').setAttribute('aria-pressed', false); show('edit'); eInfo(); requestAnimationFrame(eFrame);
 }
@@ -299,5 +314,5 @@ function eFrame() {
   $('etime').textContent = `${fmt(ed.pos)} / ${fmt(ed.buf.duration)}`; if (document.activeElement !== $('eseek')) $('eseek').value = ed.pos; requestAnimationFrame(eFrame);
 }
 reload().then(() => home());
-if (location.hostname === 'localhost') window.__pump = { press, get game() { return game; }, get songs() { return songs; }, get ed() { return ed; }, get sync() { return sync; }, practice };
+if (location.hostname === 'localhost') window.__pump = { press, get pads() { return pads; }, get game() { return game; }, get songs() { return songs; }, get ed() { return ed; }, get sync() { return sync; }, practice };
 })();

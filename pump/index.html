@@ -19,10 +19,9 @@ button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12
 #home h1{font-size:clamp(64px,9vw,120px);margin-bottom:18px}
 .how{display:grid;gap:10px;font-size:19px;font-weight:600;max-width:32em}
 .pads{display:flex;gap:34px;margin-top:28px}.pad{position:relative;width:132px;height:132px}.pad i{position:absolute;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 4px rgba(0,0,0,.18);opacity:.55}.pad i.hit{opacity:1;box-shadow:0 0 0 5px #fff}
-#mpads{margin:12px 0 30px}#mpads i{cursor:pointer;opacity:.75;font:800 17px/42px sans-serif;text-align:center;color:#fff}#mpads i.hit{opacity:1;box-shadow:0 0 0 5px var(--ink)}#mpads i.sel{opacity:1;box-shadow:0 0 0 4px #fff,0 0 0 9px #1a73ff}
-#kbd{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:26px}#kbd div{display:flex;gap:6px;align-items:center;font-size:15px;font-weight:700}#kbd kbd{width:48px;height:48px;border-radius:10px;font:900 22px/48px sans-serif;text-align:center;color:#fff;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}#kbd kbd.hit{box-shadow:0 0 0 4px #fff}#pc[aria-pressed=true]{background:#0f7a43;color:#fff}
-.pad small{position:absolute;inset:auto 0 -26px;text-align:center;font-size:14px;font-weight:700}
-.seg{display:flex;background:#e9eaec;border-radius:12px;padding:4px;margin-bottom:18px}.seg button{flex:1;background:none;color:var(--mute);padding:9px 6px;border-radius:9px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#mpads{margin:12px 0 30px}#mpads i{cursor:pointer;opacity:.75;font:800 17px/42px sans-serif;text-align:center}#mpads i.hit{opacity:1;box-shadow:0 0 0 5px var(--ink)}#mpads i.sel{opacity:1;box-shadow:0 0 0 4px #fff,0 0 0 9px #1a73ff}
+#kbd{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:26px}#kbd div{display:flex;gap:6px;align-items:center;font-size:15px;font-weight:700}#kbd kbd{width:48px;height:48px;border-radius:10px;font:900 22px/48px sans-serif;text-align:center;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}#kbd kbd.hit{box-shadow:0 0 0 4px #fff}#pc[aria-pressed=true]{background:#0f7a43;color:#fff}
+
 label{display:block;font-weight:800}label small,.hint{font-weight:400;font-size:15px;color:var(--mute)}
 input[type=text],input[type=password]{width:100%;padding:10px 14px;border:2px solid #9a9ea8;border-radius:12px;background:#fff;color:var(--ink);font-weight:700}
 .sid{font-size:32px!important;letter-spacing:.06em;font-weight:800!important;margin:4px 0 14px}.sid::placeholder{color:#8b8f99;font-weight:500}
@@ -56,9 +55,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
  <div class="two"><div><h1>손펌프</h1>
   <div class="how"><p>화살표가 내려와서 아래쪽 칸에 딱 겹칠 때 같은 버튼을 누르세요.</p><p>박자에 맞을수록, 안 끊기고 이어갈수록 점수가 높아요.</p><p>화살표가 없는데 누르면 점수가 조금 깎여요.</p></div>
   <div class="pads" id="pads"></div><div id="kbd" hidden></div></div>
- <form class="card" id="who" novalidate><div class="seg" role="group" aria-label="인원"><button type="button" id="m1" aria-pressed="true">혼자 하기</button><button type="button" id="m2" aria-pressed="false">둘이 하기</button></div>
-  <label for="s1"><span id="l1">학번</span></label><input type="text" class="sid" id="s1" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 11011">
-  <div id="p2" hidden><label for="s2">오른쪽 사람 학번</label><input type="text" class="sid" id="s2" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 11012"></div>
+ <form class="card" id="who" novalidate><label for="s1">학번</label><input type="text" class="sid" id="s1" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 11011">
   <p class="hint">이 학번으로 기록이 저장돼요. 순위에는 110**처럼 일부만 보여요.</p><p class="err" id="werr" role="alert"></p><button class="go">곡 고르기</button></form></div>
 </div></div>
 <div class="screen" id="select" hidden><div class="wrap"><div class="top"><button type="button" id="back">← 학번 다시 입력</button><button class="link" type="button">버튼 연결하기</button></div>
@@ -69,8 +66,8 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 <div class="screen" id="admin" hidden><div class="wrap"><div class="top"><h1>관리자</h1><button type="button" id="out">나가기</button></div>
  <section id="drop"><h2>곡 추가</h2><p class="hint">mp3 파일을 고르거나 여기로 끌어다 놓으세요. 박자를 찾아서 화살표를 자동으로 만들어요.</p><div class="row" style="margin-top:12px"><button class="go" id="add" type="button">mp3 고르기</button><label class="row">난이도 <select id="lv"><option value="easy">쉬움</option><option value="normal" selected>보통</option><option value="hard">어려움</option></select></label></div><p id="prog" role="status" style="font-weight:800;margin-top:10px"></p><input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.pump" multiple hidden></section>
  <section><h2>곡 목록</h2><p class="hint">곡과 버튼 자리는 이 컴퓨터의 이 브라우저에만 저장돼요. 다른 컴퓨터에서 쓰려면 파일로 저장해서 옮긴 뒤 불러오세요.</p><div class="row" style="margin-top:10px"><button type="button" id="save">곡 전부 파일로 저장</button><button type="button" id="loadp">저장한 파일 불러오기</button></div><div id="list"></div></section>
- <section><h2>PC 모드</h2><p class="hint">아두이노 버튼 대신 키보드로 해요. 화면의 다섯 칸을 왼쪽부터 A S D F G로 눌러요. 둘이 할 때 오른쪽 사람은 H J K L ; 이에요.</p><div class="row" style="margin-top:12px"><button type="button" id="pc" aria-pressed="false"></button></div></section>
- <section><h2>버튼 자리 정하기</h2><p class="hint">선을 순서 없이 꽂았어도 괜찮아요. 아래 그림에서 자리를 누른 다음, 그 자리로 쓸 진짜 버튼을 누르세요.</p><div class="row" style="margin-top:12px"><button class="link" type="button">버튼 연결하기</button><button type="button" class="go" id="map5">왼쪽 5개 차례대로 정하기</button><button type="button" id="map10">10개 차례대로 정하기</button><button type="button" id="map0">처음으로 되돌리기</button></div><p id="mapm" role="status" style="font-weight:800;margin-top:12px;min-height:1.5em"></p><div class="pads" id="mpads"></div></section>
+ <section><h2>PC 모드</h2><p class="hint">아두이노 버튼 대신 키보드로 해요. 화면의 다섯 칸을 왼쪽부터 A S D F G로 눌러요.</p><div class="row" style="margin-top:12px"><button type="button" id="pc" aria-pressed="false"></button></div></section>
+ <section><h2>버튼 자리 정하기</h2><p class="hint">선을 순서 없이 꽂았어도 괜찮아요. 아래 그림에서 자리를 누른 다음, 그 자리로 쓸 진짜 버튼을 누르세요.</p><div class="row" style="margin-top:12px"><button class="link" type="button">버튼 연결하기</button><button type="button" class="go" id="map5">5개 차례대로 정하기</button><button type="button" id="map0">처음으로 되돌리기</button></div><p id="mapm" role="status" style="font-weight:800;margin-top:12px;min-height:1.5em"></p><div class="pads" id="mpads"></div></section>
  <section><h2>소리와 박자 맞추기</h2><p class="hint">박자에 맞게 눌렀는데 계속 늦거나 빠르다고 나올 때 쓰세요. 블루투스 스피커를 쓰면 꼭 한 번 해주세요.</p><div class="row" style="margin-top:10px"><button type="button" id="cal">딱딱 소리에 맞춰 눌러서 맞추기</button><button type="button" id="sm">-10</button><b id="sync"></b><button type="button" id="sp">+10</button></div><p id="calm" role="status" style="font-weight:800;margin-top:8px"></p></section>
  <section><h2>비밀번호</h2><button type="button" id="repw">비밀번호 바꾸기</button></section></div></div>
 <div class="screen" id="edit" hidden><canvas id="ev"></canvas><div class="tools">

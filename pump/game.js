@@ -49,15 +49,31 @@ function press(i, down, t = now()) {
   for (const l of [lamps, spots, caps]) l[i]?.classList.toggle('hit', down); if (down === held.has(i)) return; down ? held.add(i) : held.delete(i); if (!down) return;
   if (cal) return cal(t);
   if ($('pw').open) return;
-  if (screen === 'game') hit(i, t); else if (screen === 'select') menuKey(i % 5); else if (screen === 'result') resultKey(i % 5); else if (screen === 'edit') recHit(i % 5, t);
+  if (three && i > 2 && screen !== 'edit') return; // 고장 난 버튼이 혼자 눌려도 무시한다
+  if (screen === 'game') hit(i, t); else if (screen === 'select') menuKey(three && i < 2 ? i + 3 : i % 5); else if (screen === 'result') resultKey(three && i === 0 ? 3 : i % 5); else if (screen === 'edit') recHit(i % 5, t);
 }
 const typing = e => $('pw').open || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !['range', 'checkbox'].includes(e.target.type);
 // PC 모드: 화면의 다섯 칸을 왼쪽부터 A S D F G로 누른다. 글자가 아니라 자판 자리로 읽어서 한글 상태에서도 된다
 let pc = ls.get('pc', false) === true; const PCKEYS = 'ASDFG', caps = [];
 $('kbd').append(mk('div', {}, ...[...PCKEYS].map((k, i) => { const l = [3, 0, 2, 1, 4][i], e = caps[l] = mk('kbd', { textContent: k }); e.style.cssText = `background:${COLOR[l]};color:${INK[l]}`; return e; })));
+// 버튼 3개 모드: 아래 노랑 두 개(3, 4)를 안 쓴다. 저장된 곡은 그대로 두고 게임을 시작할 때만 화살표를 옮긴다
+let three = ls.get('three', false) === true;
+function setThree(v) { for (const i of [...held]) press(i, false); three = v; ls.set('three', v); $('three').setAttribute('aria-pressed', v); $('three').textContent = v ? '버튼 3개 모드 켜짐 (누르면 꺼져요)' : '버튼 3개 모드 켜기'; for (const l of [3, 4]) lamps[l].hidden = caps[l].hidden = v; setPc(pc); }
+$('three').onclick = () => setThree(!three);
+// 아래 화살표는 같은 쪽 위 화살표가 된다. 같은 버튼을 너무 빨리 연달아 치게 되면 가운데로 보낸다
+function toThree(notes) {
+  const out = []; let last = -1, lastT = -9;
+  for (let i = 0; i < notes.length;) {
+    const t = notes[i][0], set = new Set(); let low = false; for (; i < notes.length && notes[i][0] - t < .001; i++) { const l = notes[i][1]; if (l > 2) low = true; set.add(l > 2 ? l - 3 : l); }
+    let ls = [...set]; if (ls.length === 1 && low && ls[0] === last && t - lastT < .35) ls = [2];
+    for (const l of ls) out.push([t, l]); last = ls.length === 1 ? ls[0] : -1; lastT = t;
+  } return out;
+}
+// 순위에서는 버튼 3개 기록을 다른 곡으로 다룬다. 곡 번호의 마지막 글자만 바꾼다
+const songKey = s => three ? s.id.slice(0, 11) + (parseInt(s.id[11], 16) ^ 8).toString(16) : s.id, songName = s => three ? s.title.slice(0, 32) + ' (버튼 3개)' : s.title.slice(0, 40);
 function setPc(v) {
   for (const i of [...held]) press(i, false); pc = v; ls.set('pc', v); $('pc').setAttribute('aria-pressed', v); $('pc').textContent = v ? 'PC 모드 켜짐 (누르면 꺼져요)' : 'PC 모드 켜기'; $('pads').hidden = v; $('kbd').hidden = !v; for (const b of links) if (!b.closest('#admin')) b.hidden = v;
-  $('k1').textContent = v ? 'A G 곡 바꾸기' : '↙ ↘ 곡 바꾸기'; $('k2').textContent = v ? 'D로 시작' : '가운데 버튼으로 시작'; $('k3').textContent = v ? 'S F' : '↖ ↗'; $('next').textContent = v ? '끝내기 (D)' : '끝내기 (가운데 버튼)'; $('again').textContent = v ? '한 곡 더 하기 (A)' : '한 곡 더 하기 (↙ 버튼)'; $('ek').textContent = v ? 'A S D F G' : 'Q E S Z C';
+  $('k1').textContent = (three ? v ? 'S F' : '↖ ↗' : v ? 'A G' : '↙ ↘') + ' 곡 바꾸기'; $('k2').textContent = v ? 'D로 시작' : '가운데 버튼으로 시작'; $('k3').textContent = three ? '키보드 ← →' : v ? 'S F' : '↖ ↗'; $('next').textContent = v ? '끝내기 (D)' : '끝내기 (가운데 버튼)'; $('again').textContent = `한 곡 더 하기 (${three ? v ? 'S' : '↖ 버튼' : v ? 'A' : '↙ 버튼'})`; $('ek').textContent = v ? 'A S D F G' : 'Q E S Z C';
 }
 $('pc').onclick = () => setPc(!pc);
 const code = e => (pc ? PC : PAD)[e.code] ?? (e.code in NUM ? NUM[e.code] : undefined);
@@ -65,7 +81,7 @@ addEventListener('keydown', e => {
   if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const i = code(e);
   if (i !== undefined) { e.preventDefault(); if (!e.repeat) press(i, true, e.timeStamp / 1000); return; }
   if (e.code === 'Escape') { if (screen === 'game') quit(); else if (screen === 'select') home(false); }
-  if (screen === 'select' && !e.repeat) { if (e.code === 'ArrowDown') menuKey(4); if (e.code === 'ArrowUp') menuKey(3); if (e.code === 'Enter' && e.target === document.body) menuKey(2); }
+  if (screen === 'select' && !e.repeat) { if (e.code === 'ArrowDown') menuKey(4); if (e.code === 'ArrowUp') menuKey(3); if (three && e.code === 'ArrowLeft') menuKey(0); if (three && e.code === 'ArrowRight') menuKey(1); if (e.code === 'Enter' && e.target === document.body) menuKey(2); }
   if (screen === 'edit' && e.code === 'Space') { e.preventDefault(); if (!e.repeat) ePlay(); }
   if (screen === 'game') e.preventDefault();
 });
@@ -151,7 +167,7 @@ function drawSongs() {
   $('songs').children[cur]?.scrollIntoView({ block: 'nearest' }); $('spd').textContent = SPEED[spd][0]; drawBoard();
 }
 function drawBoard() {
-  const s = listed()[cur], b = s.practice ? [] : board(s.id).slice(0, 7); $('rt').textContent = s.practice ? '연습곡' : `${s.title} 순위`;
+  const s = listed()[cur], b = s.practice ? [] : board(songKey(s)).slice(0, 7); $('rt').textContent = s.practice ? '연습곡' : `${songName(s)} 순위`;
   $('rk').replaceChildren(...b.map((e, i) => mk('li', {}, mk('span', { textContent: i + 1 }), mk('span', { textContent: e.n }), mk('span', { textContent: e.v.toLocaleString() }))));
   $('rn').textContent = s.practice ? '처음이면 이 곡으로 먼저 버튼을 익혀보세요.' : b.length ? '' : '아직 기록이 없어요. 첫 1등이 되어보세요!';
 }
@@ -165,7 +181,7 @@ async function play() {
   if (starting) return; starting = true; const s = listed()[cur]; $('start').disabled = true; $('start').textContent = '곡 여는 중…';
   try {
     wake(); const buf = await audio(s); if (screen !== 'select') return;
-    const notes = s.notes.filter(n => n[0] >= s.start && n[0] <= s.end).sort((a, b) => a[0] - b[0]);
+    const all = s.notes.filter(n => n[0] >= s.start && n[0] <= s.end).sort((a, b) => a[0] - b[0]), notes = three ? toThree(all) : all;
     const side = () => ({ sid, notes: notes.map(([t, l]) => ({ t, l, j: null })), combo: 0, max: 0, got: 0, cnt: [0, 0, 0, 0], stray: 0, word: null, flash: Array(5).fill(-9), fx: Array(5).fill(-9), miss: 0 });
     show('game'); size(); game = { s, sides: [side()], pl: new Player(buf, s.start, 1, 3, s.end, 1.2), pos: s.start - 3 }; requestAnimationFrame(frame);
   } catch (e) { console.error(e); toast('이 곡을 재생할 수 없어요. 다른 곡을 골라주세요.'); }
@@ -196,11 +212,11 @@ function frame() {
   c.fillStyle = '#0b0c10'; c.fillRect(0, 0, W, H);
   g.sides.forEach((p, si) => {
     while (p.miss < p.notes.length && (p.notes[p.miss].j !== null || p.notes[p.miss].t < at - LATE)) { const n = p.notes[p.miss++]; if (n.j === null) { n.j = 3; p.cnt[3]++; p.combo = 0; p.word = ['MISS', '#ff7b7b', T]; } }
-    const cx = W / 2, x0 = cx - unit * 2.5, lx = l => x0 + unit * (LANES.indexOf(l) + .5);
-    c.fillStyle = '#171a22'; c.fillRect(x0 - 8, 0, unit * 5 + 16, H); c.fillStyle = '#262b38'; for (const e of [x0 - 8, x0 + unit * 5 + 4]) c.fillRect(e, 0, 4, H);
-    for (let l = 0; l < 5; l++) { const f = 1 - (T - p.flash[l]) / .18; if (f > 0) { c.globalAlpha = f * .35; c.fillStyle = COLOR[l]; c.fillRect(lx(l) - unit / 2, 0, unit, H); c.globalAlpha = 1; } stamp(c, sprites, l, held.has(l + si * 5) ? 2 : 1, lx(l), base, r, 1, held.has(l + si * 5) ? .92 : 1); if (pc) text(c, PCKEYS[LANES.indexOf(l)], lx(l), base + unit * .92, unit * .36, '#fff'); }
+    const cx = W / 2, row = three ? [0, 2, 1] : LANES, wide = unit * row.length, x0 = cx - wide / 2, lx = l => x0 + unit * (row.indexOf(l) + .5);
+    c.fillStyle = '#171a22'; c.fillRect(x0 - 8, 0, wide + 16, H); c.fillStyle = '#262b38'; for (const e of [x0 - 8, x0 + wide + 4]) c.fillRect(e, 0, 4, H);
+    for (const l of row) { const f = 1 - (T - p.flash[l]) / .18; if (f > 0) { c.globalAlpha = f * .35; c.fillStyle = COLOR[l]; c.fillRect(lx(l) - unit / 2, 0, unit, H); c.globalAlpha = 1; } stamp(c, sprites, l, held.has(l + si * 5) ? 2 : 1, lx(l), base, r, 1, held.has(l + si * 5) ? .92 : 1); if (pc) text(c, PCKEYS[LANES.indexOf(l)], lx(l), base + unit * .92, unit * .36, '#fff'); }
     for (let k = p.notes.length - 1; k >= 0; k--) { const n = p.notes[k]; if (n.j !== null && n.j < 3) continue; const y = base - (n.t - at) / view * base; if (y < -unit || y > H + unit) continue; stamp(c, sprites, n.l, 0, lx(n.l), y, r, n.j === 3 ? .3 : 1); }
-    for (let l = 0; l < 5; l++) { const f = (T - p.fx[l]) / .25; if (f < 1) stamp(c, sprites, l, 2, lx(l), base, r, 1 - f, 1 + f * .5); }
+    for (const l of row) { const f = (T - p.fx[l]) / .25; if (f < 1) stamp(c, sprites, l, 2, lx(l), base, r, 1 - f, 1 + f * .5); }
     if (p.word && T - p.word[2] < .7) { const z = 1 + Math.max(0, .12 - (T - p.word[2])) * 2; text(c, p.word[0], cx, H * .42, unit * .62 * z, p.word[1]); if (p.word[3]) text(c, p.word[3], cx, H * .42 - unit * .62, unit * .22, '#fff'); }
     if (p.combo > 3) { text(c, p.combo, cx, H * .42 + unit * .85, unit * .78, '#fff'); text(c, 'COMBO', cx, H * .42 + unit * 1.15, unit * .24, '#c9cedb'); }
     const sx = Math.max(x0 - 36, 200); text(c, hide(p.sid), sx, 74, 28, '#fff', 'right'); text(c, score(p).toLocaleString(), sx, 122, 44, '#ffd84a', 'right');
@@ -220,8 +236,8 @@ async function finish() {
   $('res').replaceChildren(...g.sides.map((p, i) => { const v = sc[i], gr = v >= 95e4 ? 'S' : v >= 85e4 ? 'A' : v >= 7e5 ? 'B' : v >= 5e5 ? 'C' : 'D', dl = mk('dl'); [...WIN.map(w => w[1]), 'MISS'].forEach((n, k) => dl.append(mk('dt', { textContent: n }), mk('dd', { textContent: p.cnt[k] }))); dl.append(mk('dt', { textContent: '최고 콤보' }), mk('dd', { textContent: p.max }));
     return mk('div', { className: 'card' }, mk('h2', { textContent: hide(p.sid) }), mk('div', { className: 'big grade', textContent: gr }), mk('div', { className: 'score', textContent: v.toLocaleString() }), dl, mk('p', { className: 'place', id: 'pl' + i, textContent: last.practice ? '연습곡이라 기록은 저장하지 않았어요.' : F ? '기록을 저장하고 있어요…' : '' })); }));
   if (last.practice || !F) return;
-  for (const [i, p] of g.sides.entries()) if (sc[i] > 0) await F.submit('pump', p.sid, sc[i], at, at.toString(36) + '-' + i + Math.random().toString(36).slice(2, 8), { k: last.id, t: last.title.slice(0, 40) });
-  const b = board(last.id), mine = F.load().filter(e => e.g === 'pump' && e.at === at);
+  for (const [i, p] of g.sides.entries()) if (sc[i] > 0) await F.submit('pump', p.sid, sc[i], at, at.toString(36) + '-' + i + Math.random().toString(36).slice(2, 8), { k: songKey(last), t: songName(last) });
+  const b = board(songKey(last)), mine = F.load().filter(e => e.g === 'pump' && e.at === at);
   g.sides.forEach((p, i) => { const e = mine.find(e => e.id.split('-')[1]?.[0] === String(i)), r = e ? b.findIndex(x => x.p === e.p) : -1, el = $('pl' + i); if (el) el.textContent = r < 0 ? '0점은 순위에 올라가지 않아요.' : b[r].id === e.id || b[r].at === e.at ? `이 곡 ${r + 1}등이에요!` : `내 최고 기록은 ${b[r].v.toLocaleString()}점, ${r + 1}등이에요.`; });
 }
 // 끝나자마자 누르던 버튼으로 화면이 넘어가지 않게 2초 기다린다
@@ -318,6 +334,6 @@ function eFrame() {
   LANES.forEach((l, i) => stamp(c, esp, l, 1, x0 + u * (i + .5), base, u * .4)); for (const n of ed.notes) if (n[0] > ed.pos - .5 && n[0] < top) stamp(c, esp, n[1], 0, x0 + u * (LANES.indexOf(n[1]) + .5), y(n[0]), u * .4);
   $('etime').textContent = `${fmt(ed.pos)} / ${fmt(ed.buf.duration)}`; if (document.activeElement !== $('eseek')) $('eseek').value = ed.pos; requestAnimationFrame(eFrame);
 }
-setPc(pc); reload().then(() => home());
+setThree(three); reload().then(() => home());
 if (location.hostname === 'localhost') window.__pump = { press, get pads() { return pads; }, get game() { return game; }, get songs() { return songs; }, get ed() { return ed; }, get sync() { return sync; }, practice };
 })();
